@@ -1,9 +1,9 @@
 {
-  "checkedAt": "2026-12-01T20:39:28.073Z",
+  "checkedAt": "2026-12-03T01:50:05.547Z",
   "source": "PChome 24h prodapi (每日自動更新)",
   "pchome": {
     "DPAL22-A900I2U6X": {
-      "low": 22800,
+      "low": 24000,
       "list": 24000,
       "qty": 20,
       "button": "ForSale"
@@ -101,18 +101,18 @@
     "DMBJ01-1900I80CR": {
       "low": 4305,
       "list": 4305,
-      "qty": 6,
+      "qty": 4,
       "button": "ForSale"
     },
     "DMBJ01-1900IYCQN": {
       "low": 8888,
       "list": 10900,
-      "qty": 2,
+      "qty": 5,
       "button": "ForSale"
     },
     "DPAK31-A900BY19V": {
-      "low": 26900,
-      "list": 26900,
+      "low": 25900,
+      "list": 25900,
       "qty": 4,
       "button": "ForSale"
     },
@@ -125,7 +125,7 @@
     "DPAC1T-A900GB0L3": {
       "low": 22792,
       "list": 25900,
-      "qty": 19,
+      "qty": 18,
       "button": "ForSale"
     },
     "DPAC8X-A900KAUZ0": {
@@ -188,13 +188,13 @@
       "qty": 2,
       "button": "ForSale"
     },
-    "DMCI01-A900I4ERS-003": {
+    "DMCI01-A900I4ERS-002": {
       "low": 39800,
       "list": 39800,
       "qty": 2,
       "button": "ForSale"
     },
-    "DMCI01-A900I4ERS-002": {
+    "DMCI01-A900I4ERS-003": {
       "low": 39800,
       "list": 39800,
       "qty": 2,
@@ -287,7 +287,7 @@
     "DPAL3O-A900HYXY7": {
       "low": 7099,
       "list": 7099,
-      "qty": 20,
+      "qty": 15,
       "button": "ForSale"
     },
     "DPAL3O-A900HYXY7-001": {
@@ -299,7 +299,7 @@
     "DPAL3O-A900HYXY7-002": {
       "low": 7099,
       "list": 7099,
-      "qty": 20,
+      "qty": 15,
       "button": "ForSale"
     },
     "DPADZ5-A900K4PDR": {
@@ -329,20 +329,20 @@
     "DPAD06-A900J477W": {
       "low": 76990,
       "list": 76990,
-      "qty": 1,
+      "qty": 5,
       "button": "ForSale"
     },
     "DPADO2-A900K7L2F": {
-      "low": 85410,
+      "low": 94900,
       "list": 94900,
       "qty": 3,
       "button": "ForSale"
     },
     "DMAAOD-A900JUDD2": {
-      "low": 36567,
+      "low": 38888,
       "list": 38888,
       "qty": 0,
-      "button": "SoldOut"
+      "button": "NotReady"
     },
     "DMAAF8-A900I0K0Y": {
       "low": 28900,
@@ -357,19 +357,19 @@
       "button": "NotReady"
     },
     "DMAAO6-A900IE4HM": {
-      "low": 37710,
+      "low": 41900,
       "list": 41900,
       "qty": 6,
       "button": "ForSale"
     },
     "DMAAO6-A900IE4HM-001": {
-      "low": 37710,
+      "low": 41900,
       "list": 41900,
       "qty": 6,
       "button": "ForSale"
     },
     "DMAAO6-A900IE4HM-002": {
-      "low": 37710,
+      "low": 41900,
       "list": 41900,
       "qty": 12,
       "button": "ForSale"
@@ -446,13 +446,13 @@
       "qty": 0,
       "button": "NotReady"
     },
-    "DPAL3B-A900BQACS-001": {
+    "DPAL3B-A900BQACS-002": {
       "low": 45090,
       "list": 45090,
       "qty": 0,
       "button": "NotReady"
     },
-    "DPAL3B-A900BQACS-002": {
+    "DPAL3B-A900BQACS-001": {
       "low": 45090,
       "list": 45090,
       "qty": 0,
