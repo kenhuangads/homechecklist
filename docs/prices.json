@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-15T22:48:01.783Z",
+  "checkedAt": "2026-12-16T14:03:23.231Z",
   "source": "PChome 24h prodapi (每日自動更新)",
   "pchome": {
     "DPAL22-A900I2U6X": {
@@ -35,7 +35,7 @@
     "DMBJ7P-A900GNK3G": {
       "low": 13520,
       "list": 16900,
-      "qty": 2,
+      "qty": 1,
       "button": "ForSale"
     },
     "DMAGOA-A900KAR59": {
@@ -65,7 +65,7 @@
     "DMAGR0-A900K1RIJ-002": {
       "low": 8501,
       "list": 8990,
-      "qty": 2,
+      "qty": 3,
       "button": "ForSale"
     },
     "DMAGR0-A900K1RIJ-003": {
@@ -287,19 +287,19 @@
     "DPAL3O-A900HYXY7": {
       "low": 7212,
       "list": 7212,
-      "qty": 7,
+      "qty": 5,
+      "button": "ForSale"
+    },
+    "DPAL3O-A900HYXY7-002": {
+      "low": 7212,
+      "list": 7212,
+      "qty": 5,
       "button": "ForSale"
     },
     "DPAL3O-A900HYXY7-001": {
       "low": 7212,
       "list": 7212,
       "qty": 20,
-      "button": "ForSale"
-    },
-    "DPAL3O-A900HYXY7-002": {
-      "low": 7212,
-      "list": 7212,
-      "qty": 7,
       "button": "ForSale"
     },
     "DPADZ5-A900K4PDR": {
@@ -329,7 +329,7 @@
     "DPAD06-A900J477W": {
       "low": 76990,
       "list": 76990,
-      "qty": 4,
+      "qty": 5,
       "button": "ForSale"
     },
     "DPADO2-A900K7L2F": {
@@ -339,10 +339,10 @@
       "button": "ForSale"
     },
     "DMAAOD-A900JUDD2": {
-      "low": 36567,
+      "low": 38888,
       "list": 38888,
       "qty": 0,
-      "button": "SoldOut"
+      "button": "NotReady"
     },
     "DMAAF8-A900I0K0Y": {
       "low": 27733,
@@ -411,19 +411,19 @@
       "button": "NotReady"
     },
     "DQAT1H-A900I5LFR": {
-      "low": 31000,
+      "low": 29450,
       "list": 31000,
       "qty": 2,
       "button": "ForSale"
     },
     "DQAT1H-A900I5LFR-001": {
-      "low": 31000,
+      "low": 29450,
       "list": 31000,
       "qty": 2,
       "button": "ForSale"
     },
     "DQAT1H-A900I5LFR-002": {
-      "low": 31000,
+      "low": 29450,
       "list": 31000,
       "qty": 2,
       "button": "ForSale"
