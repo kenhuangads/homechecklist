@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-21T10:15:16.972Z",
+  "checkedAt": "2026-12-22T09:56:05.105Z",
   "source": "PChome 24h prodapi (每日自動更新)",
   "pchome": {
     "DPAL22-A900I2U6X": {
@@ -95,8 +95,8 @@
     "DMBJ0G-A900AMQOF": {
       "low": 6860,
       "list": 8390,
-      "qty": 2,
-      "button": "ForSale"
+      "qty": 0,
+      "button": "OrderRefill"
     },
     "DMBJ01-1900I80CR": {
       "low": 4305,
@@ -107,7 +107,7 @@
     "DMBJ01-1900IYCQN": {
       "low": 8888,
       "list": 10900,
-      "qty": 2,
+      "qty": 1,
       "button": "ForSale"
     },
     "DPAK31-A900BY19V": {
@@ -158,6 +158,12 @@
       "qty": 3,
       "button": "ForSale"
     },
+    "DMCI01-A900I4EU0-002": {
+      "low": 54800,
+      "list": 54800,
+      "qty": 3,
+      "button": "ForSale"
+    },
     "DMCI01-A900I4EU0-001": {
       "low": 54800,
       "list": 54800,
@@ -165,12 +171,6 @@
       "button": "ForSale"
     },
     "DMCI01-A900I4EU0-003": {
-      "low": 54800,
-      "list": 54800,
-      "qty": 3,
-      "button": "ForSale"
-    },
-    "DMCI01-A900I4EU0-002": {
       "low": 54800,
       "list": 54800,
       "qty": 3,
@@ -203,7 +203,7 @@
     "DMAWGY-A900HF5JT": {
       "low": 5490,
       "list": 5490,
-      "qty": 11,
+      "qty": 10,
       "button": "ForSale"
     },
     "DMAWI0-A900ITF3M": {
@@ -327,8 +327,8 @@
       "button": "NotReady"
     },
     "DPAD06-A900J477W": {
-      "low": 76990,
-      "list": 76990,
+      "low": 76900,
+      "list": 76900,
       "qty": 5,
       "button": "ForSale"
     },
@@ -345,8 +345,8 @@
       "button": "NotReady"
     },
     "DMAAF8-A900I0K0Y": {
-      "low": 28900,
-      "list": 28900,
+      "low": 35900,
+      "list": 35900,
       "qty": 5,
       "button": "ForSale"
     },
@@ -416,13 +416,13 @@
       "qty": 2,
       "button": "ForSale"
     },
-    "DQAT1H-A900I5LFR-002": {
+    "DQAT1H-A900I5LFR-001": {
       "low": 29450,
       "list": 31000,
       "qty": 2,
       "button": "ForSale"
     },
-    "DQAT1H-A900I5LFR-001": {
+    "DQAT1H-A900I5LFR-002": {
       "low": 29450,
       "list": 31000,
       "qty": 2,
