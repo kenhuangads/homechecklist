@@ -303,7 +303,7 @@ function reviewsBlock(o) {
     (r.sources || []).length ? h('div', { class: 'tiny' }, '來源：', r.sources.slice(0, 4).map((u, i) => [i ? '、' : '', h('a', { href: u, target: '_blank', rel: 'noopener noreferrer' }, (() => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return '連結'; } })())])) : null));
 }
 function optionCard(it, o, { prof, editable }) {
-  const qty = pickQty(it, o.id), picked = it.pickOptionId === o.id && !picksOf(it).length;   // 家人選好之後就不再推薦別台
+  const qty = pickQty(it, o.id), picked = it.pickOptionId === o.id && !qty && (!picksOf(it).length || !!goneOption(it));   // 選好就不再推薦別台，除非選的那款停賣了
   return h('div', { class: 'opt' + (qty ? ' chosen' : '') + (picked ? ' picked' : '') },
     h('div', { class: 'row wrap' }, picked ? chip('達人推薦', 'pick') : null, tierChip(o.tier), availChip(o.availability), qty ? chip(`已選${qty > 1 ? ' ×' + qty : ''}`, 's-decided') : null),
     h('div', { class: 'model' }, `${o.brand} ${o.model}`),

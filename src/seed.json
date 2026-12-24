@@ -4579,7 +4579,7 @@
       "hardReq": "一樓、二樓各一台，自動加水排水；兩層都要各留進水、排水與插座。",
       "advice": "",
       "warnings": [
-        "水管接頭是最常漏水的地方，請水電收尾時測試。",
+        "水管接頭是最常漏水的地方，請水電收尾時測試；出遠門先關止水閥。",
         "南投水偏硬，每一季要除水垢。"
       ],
       "install": [
@@ -4589,11 +4589,15 @@
         },
         {
           "tag": "排水",
-          "text": "3 分排水管接地排，排水口低於基站底 35 cm、坡度 ≥1–2%；不可接在防臭蓋或存水彎後方。"
+          "text": "排水口做在基站旁的地面，內徑 1.5 cm 以上；排水管最高點離地不超過 50 cm。不可接在防臭蓋或存水彎後方。"
         },
         {
           "tag": "電",
           "text": "110V 專用插座 1 個，離地 30 cm、避開水路；迴路要有漏電斷路器。"
+        },
+        {
+          "tag": "門檻",
+          "text": "基站到各房間的門檻、拉門軌道，高低差都做在 2 cm 以內。"
         },
         {
           "tag": "其他",
@@ -4610,20 +4614,20 @@
           "name": "自動加水排水的旗艦款",
           "highlights": [
             "自動加清水、排髒水",
-            "可越過最高 8.8 公分的門檻",
+            "機身不到 8 公分，床底沙發底進得去",
             "用 100°C 熱水洗拖布"
           ],
           "dims": "主機 350×353×79.8 mm；基站 381×475×300 mm",
-          "cutout": "基站旁留 2 分進水、3 分排水、110V 插座；前方淨空 1 m",
+          "cutout": "寬 40×深 120×高 30.5 cm（含前方進出空間）；旁邊要有進水、排水、110V 插座",
           "power": "110V 專用插座",
           "weight": "",
-          "other": "主機保固 2 年；接水管要自己找水電",
+          "other": "可過 4.5 cm 門檻（兩階共 8.8 cm）；接水管要自己找水電；一般版保固 2 年，水立方版下單前再確認",
           "price": {
             "amount": 37400,
             "min": 34980,
             "max": 37400,
             "source": "other",
-            "note": "老王電器 37,400；PChome 34,980 但目前缺貨",
+            "note": "老王電器 37,400，下單前先問有沒有貨；PChome、momo、燦坤都缺貨或下架",
             "checkedAt": "2026-12-24"
           },
           "links": [
@@ -4632,8 +4636,8 @@
               "url": "https://24h.pchome.com.tw/prod/DMBL1C-A900JNELR",
               "verified": true,
               "note": "",
-              "checkedAt": "2026-08-23",
-              "stock": "ok"
+              "checkedAt": "2026-12-24",
+              "stock": "oos"
             }
           ],
           "availability": "unclear",
@@ -4644,7 +4648,7 @@
               "100°C 熱水洗＋FoF 除垢，拖布不發臭"
             ],
             "complaints": [
-              "越障對門檻高度、材質很挑",
+              "拖地表現普通，實測吸力也低於平均",
               "內建鏡頭有隱私疑慮；售價 3 萬以上",
               "石頭舊款 Q Revo 基站進水口 3–4 個月漏水，維修等 45–60 天"
             ],
@@ -4660,198 +4664,62 @@
           "checkedAt": "2026-12-24"
         },
         {
-          "id": "dreame_x60_ultra",
-          "key": "dreame_x60_ultra",
-          "tier": "高級",
-          "brand": "Dreame 追覓",
-          "model": "X60 Ultra",
-          "name": "追覓 X60 Ultra AI 藍光辨識超薄掃拖旗艦（上下水模組另購）",
-          "highlights": [
-            "7.95 cm＋越障 8.8 cm",
-            "AI 藍光辨識髒污、36,000Pa",
-            "100°C 沸水洗拖布＋烘乾"
-          ],
-          "dims": "主機 351×350×79.5 mm；基站尺寸官網未列",
-          "cutout": "加裝上下水模組後：2 分進水、3 分排水、110V；基站前方淨空 100 cm",
-          "power": "110V／75W；電池 6,400mAh",
-          "weight": "主機約 5.1 kg",
-          "other": "主機保固 1 年（活動加碼 3 年）；上下水模組另購",
-          "price": {
-            "amount": 26980,
-            "min": 26980,
-            "max": 27980,
-            "source": "momo",
-            "checkedAt": "2026-08-23",
-            "note": "momo 26,980／PChome 27,980；上下水模組另購 3,280–3,680，九月出貨"
-          },
-          "links": [
-            {
-              "type": "momo",
-              "url": "https://www.momoshop.com.tw/goods/GoodsDetail.jsp?i_code=14977086",
-              "verified": true,
-              "note": "",
-              "checkedAt": "2026-08-23",
-              "stock": "ok"
-            },
-            {
-              "type": "pchome",
-              "url": "https://24h.pchome.com.tw/prod/DMBL3E-A900JUP4D",
-              "verified": true,
-              "note": "",
-              "checkedAt": "2026-08-23",
-              "stock": "ok"
-            },
-            {
-              "type": "official",
-              "url": "https://www.dreametech.com.tw/products/x60-ultra-water-hookup-kit",
-              "verified": true,
-              "label": "追覓官網 上下水模組 3,680",
-              "note": "",
-              "checkedAt": "2026-08-23",
-              "stock": "ok"
-            }
-          ],
-          "availability": "unclear",
-          "reviews": {
-            "praise": [
-              "避障靈敏沒撞過東西，地圖一次建好",
-              "100°C 熱水洗＋烘乾拖布不臭；長輩也會用 App",
-              "床底、暗處自己開燈進去掃"
-            ],
-            "complaints": [
-              "上下水模組要另外買、九月下旬才出貨",
-              "集塵聲像吸塵器；基座換位置機器會迷路",
-              "不支援台語語音，功能多要人先設定好",
-              "Dcard 有客服慢、早期批次基站積水漏水的抱怨"
-            ],
-            "sources": [
-              "https://www.ptt.cc/bbs/E-appliance/M.1781081765.A.2FC.html",
-              "https://www.mobile01.com/topicdetail.php?f=728&t=7267801"
-            ],
-            "confidence": "medium"
-          },
-          "cmpKeyword": "Dreame X60 Ultra",
-          "note": "",
-          "checkedAt": "2026-08-23"
-        },
-        {
-          "id": "dreame_x60_master",
-          "key": "dreame_x60_master",
-          "tier": "替代方案",
-          "brand": "Dreame 追覓",
-          "model": "X60 Master",
-          "name": "追覓 X60 Master 低矮版（上下水內建）",
-          "highlights": [
-            "上下水整合款、不用等模組",
-            "7.95 cm、越障 8.8 cm",
-            "官網標 3 年原廠保固"
-          ],
-          "dims": "主機 7.95 cm 高；低矮基站，尺寸官網未列",
-          "cutout": "2 分進水、3 分排水、110V；官網明示此款必須安裝自動上下水",
-          "power": "110V；36,000Pa",
-          "weight": "",
-          "other": "官網已售完，PChome 尚有貨",
-          "price": {
-            "amount": 31980,
-            "min": 31980,
-            "max": 31980,
-            "source": "pchome",
-            "checkedAt": "2026-08-23",
-            "note": "PChome 31,980 現貨 11 台；比 X60 Ultra＋模組貴約 1,300 但免等"
-          },
-          "links": [
-            {
-              "type": "pchome",
-              "url": "https://24h.pchome.com.tw/prod/DMBL3E-A900JZ3SP",
-              "verified": true,
-              "note": "",
-              "checkedAt": "2026-08-23",
-              "stock": "ok"
-            },
-            {
-              "type": "official",
-              "url": "https://www.dreametech.com.tw/products/x60-master",
-              "verified": true,
-              "note": "",
-              "checkedAt": "2026-08-23",
-              "stock": "ok"
-            }
-          ],
-          "availability": "unclear",
-          "reviews": {
-            "praise": [
-              "跟 X60 Ultra 同一代機身，上下水直接內建",
-              "官網標 3 年原廠保固"
-            ],
-            "complaints": [
-              "2026 新型號，獨立長期心得幾乎查不到",
-              "官網已售完只剩通路庫存；基站尺寸未公開"
-            ],
-            "sources": [
-              "https://www.dreametech.com.tw/products/x60-master"
-            ],
-            "confidence": "low"
-          },
-          "cmpKeyword": "Dreame X60 Master 上下水",
-          "note": "",
-          "checkedAt": "2026-08-23"
-        },
-        {
           "id": "ecovacs_x11_pro_plumbed",
           "key": "ecovacs_x11_pro_plumbed",
           "tier": "高CP值",
           "brand": "ECOVACS 科沃斯",
           "model": "DEEBOT X11 PRO 上下水款",
-          "name": "科沃斯 DEEBOT X11 PRO 上下水款 滾筒洗地機器人",
+          "name": "有自動上下水、最便宜的一台",
           "highlights": [
-            "上下水版 22,999 最划算",
-            "滾筒活水洗地，邊洗邊刮",
-            "瞬充無限續航，大坪數一次掃"
+            "自動加清水、排髒水",
+            "滾筒邊洗邊拖，地板比較乾淨",
+            "只能過 2.4 公分內的門檻"
           ],
           "dims": "主機 353×351×98 mm；基站 338×459×500 mm",
-          "cutout": "2 分進水、3 分排水、110V；排水口高度低於基站底 35 cm",
+          "cutout": "寬 34×深 46×高 50 cm，另留上蓋和前方空間；旁邊要有進水、排水、110V 插座",
           "power": "110V／110W；19,500Pa",
           "weight": "",
-          "other": "75°C 熱水洗、熱風烘乾；越障 4 cm；台灣公司貨保固",
+          "other": "75°C 熱水洗、熱風烘乾；單階越障 2.4 cm、連續兩階 4 cm；保固 1 年",
           "price": {
-            "amount": 22999,
-            "min": 22999,
-            "max": 27999,
-            "source": "pchome",
-            "checkedAt": "2026-08-23",
-            "note": "最後查到 22,999，PChome 目前缺貨"
+            "amount": 18999,
+            "min": 18999,
+            "max": 22999,
+            "source": "other",
+            "note": "Yahoo 購物中心 18,999，預購、預計 12/30 出貨；PChome 22,999 但缺貨",
+            "checkedAt": "2026-12-24"
           },
           "links": [
+            {
+              "type": "other",
+              "url": "https://tw.buy.yahoo.com/gdsale/x-11797803.html",
+              "verified": true,
+              "label": "Yahoo 購物中心",
+              "note": "預購",
+              "checkedAt": "2026-12-24",
+              "stock": "ok"
+            },
             {
               "type": "pchome",
               "url": "https://24h.pchome.com.tw/prod/DMBL0L-A900JRDAS",
               "verified": true,
               "note": "",
-              "checkedAt": "2026-08-23",
-              "stock": "ok"
-            },
-            {
-              "type": "official",
-              "url": "https://storetw.ecovacs.com/zh-tw/products/deebot-x11-pro-%E4%B8%8A%E4%B8%8B%E6%B0%B4%E6%AC%BE",
-              "verified": true,
-              "note": "",
-              "checkedAt": "2026-08-23",
-              "stock": "ok"
+              "checkedAt": "2026-12-24",
+              "stock": "oos"
             }
           ],
           "availability": "unclear",
           "reviews": {
             "praise": [
               "滾筒邊洗邊刮，拖過一次沒水痕",
-              "上下水接好完全不用倒水補水",
-              "防纏繞 3.0，長髮、寵物毛不卡"
+              "上下水接好完全不用倒水補水"
             ],
             "complaints": [
-              "越障只有 4 cm、機身 9.8 cm，門檻高或床底矮會卡",
-              "2026 新機，真實長期心得還很少",
-              "科沃斯舊款上下水接頭多易漏，用戶自備減壓閥與漏水偵測器"
+              "機身 9.8 cm，床底矮的進不去",
+              "Yahoo 有買家說用十幾天就故障（只有 2 則評價）",
+              "中國有上下水版漏水淹到新家的案例，漏水感應器一定要裝"
             ],
             "sources": [
+              "https://tw.buy.yahoo.com/gdsale/x-11797803.html",
               "https://www.isbonny.com/ecovacs-x11-pa-review/",
               "https://www.ptt.cc/bbs/E-appliance/M.1683858862.A.13C.html"
             ],
@@ -4859,7 +4727,127 @@
           },
           "cmpKeyword": "ECOVACS DEEBOT X11 PRO 上下水款",
           "note": "",
-          "checkedAt": "2026-08-23"
+          "checkedAt": "2026-12-24"
+        },
+        {
+          "id": "ecovacs_x12s_pro_plumbed",
+          "key": "ecovacs_x12s_pro_plumbed",
+          "tier": "高級",
+          "brand": "ECOVACS 科沃斯",
+          "model": "DEEBOT X12S PRO 上下水款",
+          "name": "一樓的備案，現在有貨",
+          "highlights": [
+            "自動加清水、排髒水",
+            "會先噴清潔液再拖，適合廚房油汙",
+            "基站矮，好收進櫃子"
+          ],
+          "dims": "主機高 98 mm；基站 338×459×247 mm",
+          "cutout": "寬 34×深 46×高 25 cm，另留上蓋和前方空間；旁邊要有進水、排水、110V 插座",
+          "power": "110V",
+          "weight": "",
+          "other": "75°C 熱水洗；越障廠商標 5 cm，實測對較高的門檻不穩；保固 1 年",
+          "price": {
+            "amount": 32999,
+            "min": 32999,
+            "max": 32999,
+            "source": "pchome",
+            "note": "PChome 有貨；官網要等 2027 年 1 月中",
+            "checkedAt": "2026-12-24"
+          },
+          "links": [
+            {
+              "type": "pchome",
+              "url": "https://24h.pchome.com.tw/prod/DMBL0L-A900KDK83",
+              "verified": true,
+              "note": "",
+              "checkedAt": "2026-12-24",
+              "stock": "ok"
+            },
+            {
+              "type": "official",
+              "url": "https://storetw.ecovacs.com/zh-tw/products/x12s-pro-%E4%B8%8A%E4%B8%8B%E6%B0%B4%E6%AC%BE",
+              "verified": true,
+              "note": "",
+              "checkedAt": "2026-12-24",
+              "stock": "ok"
+            }
+          ],
+          "availability": "in_stock",
+          "reviews": {
+            "praise": [
+              "廚房油汙、醬油印多半一次拖乾淨"
+            ],
+            "complaints": [
+              "較高的門檻過得不穩",
+              "乾掉很久的汙漬要重複拖",
+              "評價多來自中國，台灣長期心得很少"
+            ],
+            "sources": [
+              "https://post.smzdm.com/p/ak8ovd98/",
+              "https://post.smzdm.com/p/avgvpk24/"
+            ],
+            "confidence": "low"
+          },
+          "cmpKeyword": "ECOVACS DEEBOT X12S PRO 上下水",
+          "note": "",
+          "checkedAt": "2026-12-24"
+        },
+        {
+          "id": "eufy_omni_s2_plumbed",
+          "key": "eufy_omni_s2_plumbed",
+          "tier": "替代方案",
+          "brand": "Anker eufy",
+          "model": "Omni S2 自動上下水組合",
+          "name": "有貨、保固 2 年",
+          "highlights": [
+            "自動加清水、排髒水",
+            "momo 有貨，保固 2 年",
+            "基站高 67 公分，比較占空間"
+          ],
+          "dims": "主機高 85 mm；基站 380×450×670 mm",
+          "cutout": "寬 38×深 45×高 67 cm，另留上蓋和前方空間；旁邊要有進水、排水、110V 插座",
+          "power": "110V",
+          "weight": "",
+          "other": "廠商標可過 3.5 cm 以上門檻，國外實測 3.2 cm 沒過",
+          "price": {
+            "amount": 28912,
+            "min": 28912,
+            "max": 28912,
+            "source": "momo",
+            "note": "momo 28,912 有貨",
+            "checkedAt": "2026-12-24"
+          },
+          "links": [
+            {
+              "type": "momo",
+              "url": "https://www.momoshop.com.tw/product/14878102",
+              "verified": true,
+              "note": "",
+              "checkedAt": "2026-12-24",
+              "stock": "ok"
+            }
+          ],
+          "availability": "in_stock",
+          "reviews": {
+            "praise": [
+              "避開地上雜物的能力很好",
+              "吸力強"
+            ],
+            "complaints": [
+              "拖乾掉的汙漬比上一代差",
+              "用 150 天的評測說「妥協太多」",
+              "暗的房間容易迷路"
+            ],
+            "sources": [
+              "https://vacuumwars.com/eufy-s2-review/",
+              "https://www.vacubots.com/eufy-omni-s2-150-day-review-clever-cyclone-but-a-mopping-downgrade/",
+              "https://www.isale.shop/eufy-omni-s2-review/"
+            ],
+            "confidence": "medium"
+          },
+          "cmpKeyword": "eufy Omni S2 上下水",
+          "note": "",
+          "checkedAt": "2026-12-24"
         },
         {
           "id": "roborock_qrevo_pro_cube",
@@ -4946,15 +4934,21 @@
           "text": "決定是否一樓旗艦＋二樓 CP 各一台（要各留一組水電）",
           "done": false,
           "for": "family"
+        },
+        {
+          "id": "robot_vacuum_r6",
+          "text": "兩層樓的門檻、軌道高低差做在 2 cm 以內",
+          "done": false,
+          "for": "designer"
         }
       ],
       "requests": [],
       "costNotes": [
         "集塵袋、拖布等耗材一年約 1,000–3,000 元。",
-        "Saros 20 主機保固 2 年。"
+        "石頭有接水管補助，最高退 1,200 元：2026/12/31 前買 Saros 20，2027/1/31 前登錄。"
       ],
-      "pickOptionId": "saros20_cube",
-      "pickReason": "內建上下水不用等模組、越障 8.8 cm 過得了透天門檻、主機保固 2 年",
+      "pickOptionId": "ecovacs_x11_pro_plumbed",
+      "pickReason": "二樓推薦：現在能下單、有自動上下水的機型裡最便宜，門檻做平就夠用。",
       "installCost": {
         "min": 5600,
         "max": 11000,
@@ -4964,8 +4958,8 @@
       "picks": [],
       "tolerance": [
         {
-          "tag": "櫃內高度",
-          "text": "基站上蓋要能掀開換集塵袋，上方再留 ≥250 mm，或做成可拉出的層板。"
+          "tag": "基站空間",
+          "text": "每層留寬 50×深 60×高 80 cm，不同廠牌都放得下，上蓋也掀得開；基站前方再留 70 cm 給機器進出。"
         },
         {
           "tag": "接管空間",
@@ -4975,19 +4969,20 @@
       "verify": [
         {
           "tag": "二樓機型未定",
-          "text": "原本選的 Qrevo Pro 水立方已停賣。二樓先比照一樓預留，新機型確定後再核對。"
+          "text": "原本選的 Qrevo Pro 水立方已停賣。二樓先照「基站空間」的尺寸預留，新機型確定後再核對排水高度。"
         }
       ],
       "retiredTodos": [
         "robot_vacuum_r1",
         "robot_vacuum_r2",
-        "robot_vacuum_r3"
+        "robot_vacuum_r3",
+        "robot_vacuum_r4"
       ],
       "plain": "自己掃地拖地，還會自己加清水、倒髒水，不用提水桶。",
       "keyPoints": [
-        "兩層樓都要留進水、排水和插座，水電階段就做。",
-        "機器不含接水管，要另外請水電。",
-        "Saros 20 在 PChome 缺貨（12/24 查），先問其他通路。"
+        "二樓原本選的停賣了，建議改選科沃斯 X11 PRO 上下水款。",
+        "一樓的 Saros 20 主要網購通路都缺貨，一月中再看；沒補貨就改科沃斯 X12S PRO。",
+        "現在只要做水電預留，機器等交屋前一個月再買，保固才不會白白過掉。"
       ]
     },
     {
@@ -7496,5 +7491,5 @@
   },
   "history": [],
   "todos": [],
-  "catalogVersion": 2026122401
+  "catalogVersion": 2026122402
 }
