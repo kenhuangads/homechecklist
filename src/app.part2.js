@@ -50,9 +50,9 @@ function renderSaveState(el) {
   el.onclick = () => { if (msg) toast(msg); };
 }
 function saveStateEl() { const el = h('button', { id: 'saveState', class: 'save-state', type: 'button' }); renderSaveState(el); return el; }
-function openTodoCount() { return state.items.reduce((n, i) => n + liveTodos(i).filter(t => !t.done).length, 0) + (state.todos || []).filter(t => !t.done).length + state.prep.filter(p => !p.done).length; }
+function openTodoCount() { return state.items.reduce((n, i) => n + liveTodos(i).filter(t => !t.done).length, 0) + (state.todos || []).filter(t => !t.done).length + livePrep().filter(p => !p.done).length; }
 function openFamilyCount() { return state.items.reduce((n, i) => n + familyTodos(i).filter(t => !t.done).length, 0) + (state.todos || []).filter(t => !t.done && t.for === 'family').length; }
-function openDesignerCount() { return state.items.reduce((n, i) => n + designerTodos(i).filter(t => !t.done).length, 0) + (state.todos || []).filter(t => !t.done && t.for !== 'family').length + state.prep.filter(p => !p.done).length; }
+function openDesignerCount() { return state.items.reduce((n, i) => n + designerTodos(i).filter(t => !t.done).length, 0) + (state.todos || []).filter(t => !t.done && t.for !== 'family').length + livePrep().filter(p => !p.done).length; }
 function tabbar(active) {
   const tabs = [['list', '清單', 'list'], ['todos', '待辦', 'todo'], ['history', '紀錄', 'history'], ['more', '更多', 'more']];
   const open = openFamilyCount();
@@ -108,60 +108,63 @@ function tierEstimate(it, tier) {
   if (!vals.length) vals = it.options.map(o => priceValue(effectivePrice(o))).filter(v => v != null);
   return vals.length ? Math.min(...vals) : null;
 }
-function nextStep() {
-  const items = state.items.filter(i => i.status !== 'skipped');
-  const choosing = items.filter(i => i.status === 'choosing');
-  if (choosing.length) { const nx = choosing[0]; return { t: `先決定「${nx.name}」`, d: `還有 ${choosing.length} 項沒決定`, go: () => go({ screen: 'item', itemId: nx.id }) }; }
-  const open = openFamilyCount();
-  if (open) return { t: `有 ${open} 件要我們決定`, d: '在「待辦」裡打勾', go: () => go({ screen: 'tab', tab: 'todos' }) };
-  const notBought = items.filter(i => i.status === 'decided');
-  if (notBought.length) return { t: `${notBought.length} 項已決定、還沒買`, d: '下單後改成「已購買」', go: () => go({ screen: 'item', itemId: notBought[0].id }) };
-  return { t: '全部完成！', d: '', go: null };
+/* 還差幾台、哪一款買不到：這些是動態算的，家人改選之後會自動消失 */
+const shortBy = it => picksOf(it).length ? Math.max(0, (it.defaultQty || 1) - pickCount(it)) : 0;
+const goneOption = it => { if (['bought', 'installed'].includes(it.status)) return null; const p = realPicks(it).find(x => x.option.availability === 'discontinued'); return p ? p.option : null; };
+const shortModel = o => o.model.split(/[（(]/)[0].trim();
+function attentionList(active) {
+  const out = [];
+  active.forEach(it => {
+    const go1 = () => go({ screen: 'item', itemId: it.id });
+    if (!picksOf(it).length) { out.push({ it, t: `${it.name}：還沒選`, d: '打開看看，喜歡就按「我要這個」', go: go1 }); return; }
+    const gone = goneOption(it); if (gone) out.push({ it, t: `${it.name}：要重選 1 台`, d: `${shortModel(gone)} 已經停賣`, go: go1 });
+    const n = shortBy(it); if (n) out.push({ it, t: `${it.name}：還差 ${n} 台`, d: `原本說好 ${it.defaultQty} 台，現在選 ${pickCount(it)} 台`, go: go1 });
+    familyTodos(it).filter(t => !t.done).forEach(t => out.push({ it, t: it.name, d: t.text, go: go1 }));
+  });
+  (state.todos || []).filter(t => !t.done && t.for === 'family').forEach(t => out.push({ it: null, t: '其他', d: t.text, go: () => go({ screen: 'tab', tab: 'todos' }) }));
+  return out;
 }
+const isBought = i => ['bought', 'installed'].includes(i.status);
 function renderList() {
-  const items = state.items, active = items.filter(i => i.status !== 'skipped');
-  const decided = active.filter(i => picksOf(i).length || ['bought', 'installed'].includes(i.status)).length;
-  const bought = active.filter(i => ['bought', 'installed'].includes(i.status)).length;
-  const pct = active.length ? Math.round(decided / active.length * 100) : 0;
-  let decidedSum = 0, decidedN = 0; active.forEach(i => { const t = itemTotal(i); if (t.n) { decidedSum += t.sum; decidedN++; } });
-  const est = { cp: 0, mid: 0, top: 0 }; active.forEach(i => ['cp', 'mid', 'top'].forEach(k => { const v = tierEstimate(i, k); if (v != null) est[k] += v * (i.defaultQty || 1); }));
+  const items = state.items, active = items.filter(i => i.status !== 'skipped'), skipped = items.filter(i => i.status === 'skipped');
+  const pickedItems = active.filter(i => picksOf(i).length), bought = active.filter(isBought), choosing = active.length - pickedItems.length;
+  let sum = 0, sumBought = 0; pickedItems.forEach(i => { const t = itemTotal(i).sum; sum += t; if (isBought(i)) sumBought += t; });
+  const inst = installRange(pickedItems), todo = attentionList(active), toBuy = pickedItems.filter(i => !isBought(i));
+  const unpriced = pickedItems.reduce((n, i) => n + realPicks(i).filter(p => priceValue(effectivePrice(p.option)) == null).length, 0);
   const out = [pendingBanner()];
+  // --- 首屏：一句現況、一個主按鈕 ---
+  const scrollTo = id => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  const claim = !active.length ? '還沒有品項' : bought.length === active.length ? '全部買好了！' : todo.length ? `還有 ${todo.length} 件事要決定` : choosing ? `還有 ${choosing} 項沒選` : '都選好了，可以開始買';
+  const cta = todo.length ? { l: '看是哪幾件', f: () => scrollTo('todoNow') } : toBuy.length ? { l: `看要買的 ${toBuy.length} 項`, f: () => scrollTo('buyList') } : null;
   out.push(h('div', { class: 'hero' },
-    h('div', {}, h('h2', { class: 'h-hero' }, state.meta.title), h('p', { class: 'sub' }, `已決定 ${decided}／${active.length}・已購買 ${bought}${decidedN ? `・設備 ${fmtWan(decidedSum)}` : ''}`)),
-    h('div', { class: 'ring', style: `--p:${pct}` }, h('span', {}, `${pct}%`, h('small', {}, '已決定'))),
-    h('div', { class: 'hero-actions' }, h('button', { class: 'btn sm', type: 'button', onclick: () => shareLink('family') }, icon('share'), '分享給家人'), h('button', { class: 'btn sm', type: 'button', onclick: () => go({ screen: 'tab', tab: 'more' }) }, icon('book'), '設計師連結'))));
-  const ns = nextStep();
-  out.push(h(ns.go ? 'button' : 'div', { class: 'next' + (ns.go ? ' item-row' : ' card'), type: ns.go ? 'button' : null, onclick: ns.go || null },
-    h('span', { class: 'tile r-next' }, icon('pin')), h('div', {}, h('div', { class: 'eyebrow' }, '下一步'), h('div', { class: 't' }, ns.t), ns.d ? h('div', { class: 'small muted' }, ns.d) : null), ns.go ? icon('next', 'arrow') : null));
-  const pickedItems = active.filter(i => picksOf(i).length);
-  const inst = installRange(pickedItems), instAll = installRange(active);
-  const unpriced = pickedItems.reduce((n, i) => n + picksOf(i).filter(p => priceValue(effectivePrice(p.option)) == null).length, 0);
-  const totalUnits = pickedItems.reduce((n, i) => n + pickCount(i), 0);
-  // --- 已選金額：永遠看得到 ---
-  out.push(h('div', { class: 'card budget-now' },
-    h('div', { class: 'row between' }, h('div', { class: 'eyebrow' }, '目前已選'), h('span', { class: 'tiny' }, `${pickedItems.length}／${active.length} 項・${totalUnits} 台`)),
-    decidedN ? h('div', { class: 'stack-sm' },
-      h('div', { class: 'big-total' }, inst.n ? fmtWanRange(decidedSum + inst.min, decidedSum + inst.max) : fmtWan(decidedSum)),
+    h('h2', { class: 'h-hero' }, claim),
+    h('div', { class: 'steps' }, [['選好', pickedItems.length], ['買好', bought.length]].map(([l, n]) => h('div', { class: 'step' },
+      h('div', { class: 'row between' }, h('span', {}, l), h('b', {}, `${n}／${active.length} 項`)),
+      h('div', { class: 'bar', role: 'presentation' }, h('i', { style: `width:${active.length ? Math.round(n / active.length * 100) : 0}%` }))))),
+    cta ? h('button', { class: 'btn lg block', type: 'button', onclick: cta.f }, cta.l) : null));
+  // --- 要決定的事 ---
+  if (todo.length) out.push(h('section', { class: 'card tone-attn', id: 'todoNow' }, h('h2', { class: 'h-sec' }, '先決定這幾件'),
+    h('div', { class: 'ask-list' }, todo.map((x, i) => h('button', { class: 'ask', type: 'button', onclick: x.go }, h('span', { class: 'no' }, i + 1), h('span', { class: 'grow' }, h('b', {}, x.t), h('span', { class: 'small' }, x.d)), icon('next', 'arrow'))))));
+  // --- 要花多少 ---
+  out.push(h('section', { class: 'card budget-now' }, h('h2', { class: 'h-sec' }, '總共大概多少錢'),
+    pickedItems.length ? [h('div', { class: 'big-total' }, inst.n ? fmtWanRange(sum + inst.min, sum + inst.max) : fmtWan(sum)),
       h('div', { class: 'cost-rows' },
-        h('div', { class: 'row between' }, h('span', {}, '設備'), h('b', {}, fmtMoney(decidedSum))),
-        inst.n ? h('div', { class: 'row between' }, h('span', {}, '安裝工程'), h('b', {}, installText({ min: inst.min, max: inst.max }))) : null,
-        inst.n ? h('div', { class: 'row between total' }, h('span', {}, '總計'), h('b', {}, installText({ min: decidedSum + inst.min, max: decidedSum + inst.max }))) : null),
-      h('p', { class: 'tiny' }, [unpriced ? `其中 ${unpriced} 款價格待查` : '', active.length - pickedItems.length > 0 ? `還有 ${active.length - pickedItems.length} 項沒選，選完金額才完整` : '18 項都選好了'].filter(Boolean).join('・')))
-      : h('p', { class: 'muted' }, '還沒選任何商品。到下面的品項按「我要這個」，這裡就會顯示金額。')));
-  // --- 三種等級的估算：次要資訊 ---
-  out.push(h('details', { class: 'card flat fold' },
-    h('summary', {}, h('span', {}, '如果全部都買，三種等級各要多少？'), icon('next', 'chev')),
-    h('div', { class: 'fold-body stack' },
-      h('div', { class: 'summary' }, [['cp', '全選高CP值'], ['mid', '全選高級'], ['top', '全選頂級']].map(([k, l]) => h('div', { class: 'cell' }, h('div', { class: 'v' }, fmtWan(est[k])), h('div', { class: 'k' }, l)))),
-      instAll.n ? h('p', { class: 'tiny' }, `以上只算設備；全部品項的安裝工程另估約 ${installText({ min: instAll.min, max: instAll.max })}。`) : null,
-      h('div', { class: 'only-narrow' }, active.map(i => { const qy = i.defaultQty || 1; return h('div', { class: 'budget-item' },
-        h('div', { class: 'nm' }, i.name, qy > 1 ? h('small', {}, ` ×${qy}`) : null),
-        h('div', { class: 'vals' }, [['cp', 'CP'], ['mid', '高級'], ['top', '頂級']].map(([k, l]) => { const v = tierEstimate(i, k); return h('span', { class: 'v' }, h('small', {}, l), v == null ? '—' : fmtWan(v * qy)); }))); })),
-      h('div', { class: 'table-wrap only-wide' }, h('table', { class: 'ctable', style: 'min-width:420px' }, h('thead', {}, h('tr', {}, h('th', {}, '品項'), h('th', {}, '數量'), h('th', {}, '高CP值'), h('th', {}, '高級'), h('th', {}, '頂級'))),
-        h('tbody', {}, active.map(i => h('tr', {}, h('td', {}, i.name), h('td', {}, i.defaultQty || 1), ['cp', 'mid', 'top'].map(k => { const v = tierEstimate(i, k); return h('td', {}, v == null ? '—' : (v * (i.defaultQty || 1)).toLocaleString('en-US')); })))))),
-      h('p', { class: 'tiny' }, state.budget.note))));
-  state.rooms.forEach(r => { const its = items.filter(i => i.roomId === r.id); if (its.length) out.push(h('section', { class: 'stack rooms' }, roomHeader(r, its.length), its.map(itemRow))); });
-  out.push(h('p', { class: 'tiny', style: 'text-align:center' }, state.meta.priceNote, prices && prices.checkedAt ? `（PChome 價格更新：${fmtDateShort(prices.checkedAt)}）` : ''));
+        h('div', { class: 'row between' }, h('span', {}, '買機器'), h('b', {}, fmtMoney(sum))),
+        inst.n ? h('div', { class: 'row between' }, h('span', {}, '安裝施工（估）'), h('b', {}, fmtWanRange(inst.min, inst.max))) : null,
+        sumBought ? h('div', { class: 'row between' }, h('span', {}, '已經買的'), h('b', {}, fmtMoney(sumBought))) : null),
+      h('p', { class: 'tiny' }, ['不含木工、泥作', unpriced ? `${unpriced} 款還沒有價格` : '', choosing ? `${choosing} 項還沒選` : '', pickedItems.some(i => shortBy(i) || goneOption(i)) ? '有品項要補選，金額還會變' : ''].filter(Boolean).join('・'))]
+      : h('p', { class: 'muted' }, '還沒選商品。到下面打開品項，按「我要這個」就會算給你看。')));
+  // --- 三種等級估算：還有沒選的品項才有用 ---
+  if (choosing) {
+    const est = { cp: 0, mid: 0, top: 0 }; active.forEach(i => ['cp', 'mid', 'top'].forEach(k => { const v = tierEstimate(i, k); if (v != null) est[k] += v * (i.defaultQty || 1); }));
+    out.push(fold('全部買便宜的、買好的，各要多少？', h('div', { class: 'stack' },
+      h('div', { class: 'summary' }, [['cp', '便宜好用'], ['mid', '中高級'], ['top', '最頂級']].map(([k, l]) => h('div', { class: 'cell' }, h('div', { class: 'v' }, fmtWan(est[k])), h('div', { class: 'k' }, l)))),
+      h('p', { class: 'tiny' }, state.budget.note)), { cls: 'card flat' }));
+  }
+  // --- 品項 ---
+  state.rooms.forEach((r, ri) => { const its = active.filter(i => i.roomId === r.id); if (its.length) out.push(h('section', { class: 'stack rooms', id: ri === 0 ? 'buyList' : null }, roomHeader(r, its.length), its.map(itemRow))); });
+  if (skipped.length) out.push(fold(`這次不買的（${skipped.length}）`, h('div', { class: 'stack-sm' }, skipped.map(itemRow)), { cls: 'card flat' }));
+  out.push(h('p', { class: 'tiny', style: 'text-align:center' }, state.meta.priceNote, prices && prices.checkedAt ? `（PChome：${fmtDateShort(prices.checkedAt)}）` : ''));
   return out;
 }
 function picksText(it, withPrice) {
@@ -170,10 +173,12 @@ function picksText(it, withPrice) {
   const t = itemTotal(it); return withPrice && t.n ? `${s}　${fmtMoney(t.sum)}` : s;
 }
 function itemRow(it) {
-  const ps = picksOf(it); const openTodos = liveTodos(it).filter(t => !t.done).length;
-  const sub = ps.length ? picksText(it, profileOf(role).show.price) : (it.status === 'skipped' ? '這次不買' : `${it.options.length} 個方案${qtyHint(it) ? '・' + qtyHint(it) : ''}`);
+  const real = realPicks(it), total = itemTotal(it), famOpen = familyTodos(it).filter(t => !t.done).length, n = shortBy(it), gone = goneOption(it), skip = it.status === 'skipped';
+  const flags = [isBought(it) ? statusChip(it.status) : null, gone ? chip('要重選', 'warn') : null, n ? chip(`還差 ${n} 台`, 'tag-alert') : null, famOpen ? chip('要決定', 'tag-alert') : null, it.notes.length ? chip(`留言 ${it.notes.length}`, 'tag') : null].filter(Boolean);
   return h('button', { class: 'item-row', type: 'button', onclick: () => go({ screen: 'item', itemId: it.id }) }, tile(it),
-    h('div', {}, h('div', { class: 'title' }, it.name), h('div', { class: 'sub' }, sub), h('div', { class: 'meta' }, statusChip(it.status), hasAlerts(it) ? chip('需確認', 'tag tag-alert') : null, openTodos ? chip(`待辦 ${openTodos}`, 'tag') : null, it.notes.length ? chip(`留言 ${it.notes.length}`, 'tag') : null)),
+    h('div', {}, h('div', { class: 'title' }, it.name), skip ? h('div', { class: 'sub' }, '這次不買') : [h('div', { class: 'sub' }, it.short),
+      h('div', { class: 'buy' }, real.length ? [total.n ? h('b', {}, fmtMoney(total.sum)) : h('span', {}, '價格待查'), h('span', { class: 'mdl' }, real.map(p => shortModel(p.option) + (p.qty > 1 ? ` ×${p.qty}` : '')).join('、'))] : h('span', {}, `還沒選（有 ${it.options.length} 個可以挑）`))],
+      flags.length ? h('div', { class: 'meta' }, flags) : null),
     icon('next', 'arrow'));
 }
 
@@ -184,7 +189,7 @@ function renderItemScreen(id) {
 }
 function sortedOptions(it) {
   const order = ['指定', '頂級', '高級', '高CP值', '替代方案', '家人推薦'];
-  return [...it.options].sort((a, b) => (a.id === it.pickOptionId ? -1 : 0) - (b.id === it.pickOptionId ? -1 : 0) || order.indexOf(a.tier) - order.indexOf(b.tier));
+  return [...it.options].sort((a, b) => (pickQty(it, a.id) ? -1 : 0) - (pickQty(it, b.id) ? -1 : 0) || (a.id === it.pickOptionId ? -1 : 0) - (b.id === it.pickOptionId ? -1 : 0) || order.indexOf(a.tier) - order.indexOf(b.tier));
 }
 function setPickQty(it, o, n, msg) { const e = dispatch({ type: 'setPick', itemId: it.id, optionId: o.id, qty: n }); if (e) toast(msg, { undoEntryId: e.id }); }
 function stepper(it, o, small) {
@@ -200,46 +205,64 @@ function pickControls(it, o, editable) {
   if (!qty) return h('button', { class: 'btn primary block lg', type: 'button', onclick: () => setPickQty(it, o, 1, `已加入「${it.name}」`) }, icon('plus'), '我要這個');
   return h('div', { class: 'qty-bar' }, h('span', { class: 'lbl' }, icon('check'), '已加入・要幾台'), stepper(it, o));
 }
+/* 品名常把品牌、型號再寫一次，顯示時拿掉重複的 */
+const brandShort = o => o.brand.replace(/\s*[\u3400-\u9fff（(＋].*$/, '') || o.brand;
+const nameOnly = o => { let n = String(o.name || ''); [o.model, o.brand, brandShort(o), ...o.brand.split(' ').slice(1)].filter(x => x && x.length > 1).forEach(x => { n = n.split(x).join(' '); }); return n.replace(/（\s*）|\(\s*\)/g, '').replace(/\s+/g, ' ').trim(); };
+function specList(o) {
+  const kv = [['尺寸', o.dims], ['要留的空間', o.cutout], ['用電', o.power], ['重量', String(o.dims || '').includes(o.weight) ? '' : o.weight], ['其他', o.other]].filter(x => x[1]);
+  return kv.length ? h('dl', { class: 'kv' }, kv.map(([k, v]) => [h('dt', {}, k), h('dd', {}, v)])) : null;
+}
 function renderItemBody(it) {
-  const prof = profileOf(role), editable = canEdit(), out = [pendingBanner()];
-  out.push(h('div', { class: 'row' }, tile(it), h('div', {}, h('div', { class: 'small muted' }, room(it.roomId).name), h('div', { style: 'font-weight:700' }, it.short))));
-  const grid = h('div', { class: 'status-grid' }, ['choosing', 'decided', 'bought', 'installed'].map(st => h('button', { class: 'btn s-' + st, type: 'button', 'aria-pressed': String(it.status === st), disabled: !editable, onclick: () => { if (it.status === st) return; const e = dispatch({ type: 'setStatus', itemId: it.id, status: st }); if (e) toast(`已改為「${STATUS[st].label}」`, { undoEntryId: e.id }); } }, STATUS[st].label, h('span', { class: 'hint' }, STATUS[st].hint))));
-  out.push(h('div', { class: 'card' }, grid,
-    editable ? h('button', { class: 'linkbtn', type: 'button', onclick: async () => { if (it.status === 'skipped') { dispatch({ type: 'setStatus', itemId: it.id, status: 'choosing' }); return; } if (await confirmDialog({ title: `「${it.name}」這次不買？`, text: '會標示為「不需要」，之後隨時可以改回來。', ok: '標示為不需要' })) { const e = dispatch({ type: 'setStatus', itemId: it.id, status: 'skipped' }); if (e) toast('已標示為不需要', { undoEntryId: e.id }); } } }, it.status === 'skipped' ? '改回「考慮中」' : '這次不買') : null));
-  if (it.hardReq) out.push(h('div', { class: 'banner info' }, icon('pin'), h('div', {}, h('b', {}, '硬需求：'), it.hardReq)));
-  // picks summary
-  const ps = picksOf(it), total = itemTotal(it);
-  const need = (it.defaultQty || 1) - pickCount(it);
-  if (ps.length) out.push(h('div', { class: 'card tone-accent' }, h('div', { class: 'row between' }, h('div', { class: 'eyebrow' }, '我要買的'), h('span', { class: 'tiny' }, `共 ${pickCount(it)} 台`)),
-    h('div', { class: 'stack-sm' }, ps.map(p => h('div', { class: 'pick-line' },
-      h('div', { class: 'grow' }, h('b', {}, `${p.option.brand} ${p.option.model}`.trim()), p.backup ? [' ', chip('備案', 'tag tag-backup')] : null, prof.show.price ? h('div', { class: 'small muted' }, priceValue(effectivePrice(p.option)) == null ? '價格待查' : p.backup ? `${fmtMoney(priceValue(effectivePrice(p.option)))}（備案，不計入預算）` : `${fmtMoney(priceValue(effectivePrice(p.option)))} × ${p.qty} ＝ ${fmtMoney(priceValue(effectivePrice(p.option)) * p.qty)}`) : null),
-      editable ? h('div', { class: 'pick-actions' }, stepper(it, p.option, true),
-        h('button', { class: 'linkbtn tiny', type: 'button', onclick: () => dispatch({ type: 'setPickBackup', itemId: it.id, optionId: p.option.id, backup: !p.backup }) }, p.backup ? '改回要買' : '設為備案'))
-        : h('span', { class: 'chip s-decided' }, p.backup ? '備案' : `${p.qty} 台`)))),
-    prof.show.price && total.n && ps.length > 1 ? h('div', { class: 'row between', style: 'border-top:1px solid var(--line);padding-top:.4rem' }, h('b', {}, '合計'), h('span', { class: 'price' }, fmtMoney(total.sum))) : null,
-    prof.show.price && it.installCost ? h('div', { class: 'row between', style: 'border-top:1px dashed var(--line);padding-top:.4rem' }, h('span', { class: 'small' }, '另加安裝工程'), h('b', { class: 'small' }, installText(it.installCost))) : null,
-    need > 0 ? h('div', { class: 'banner warn small', style: 'margin-top:.2rem' }, icon('info'), h('div', {}, `建議 ${it.defaultQty} 台，還差 ${need} 台。可以按同一款的「＋」，或到下面選別款混搭。`)) : null));
-  else if (it.status !== 'skipped') out.push(h('div', { class: 'card tone-attn' }, h('div', { class: 'row' }, icon('pin'), h('div', {}, h('b', {}, '怎麼選？'), h('div', { class: 'small' }, `看下面的方案，喜歡哪個就按「我要這個」${(it.defaultQty || 1) > 1 ? `。這裡建議 ${it.defaultQty} 台，可以同一款按「＋」加數量，也可以不同款各選一台` : ''}。`)))));
-  alertBlocks(it, prof).forEach(b => out.push(b));
-  if (prof.show.options) out.push(h('section', { class: 'stack' }, h('h2', { class: 'h-sec' }, '方案', h('span', { class: 'count' }, `${it.options.length} 個`)), sortedOptions(it).map(o => optionCard(it, o, { prof, editable }))));
-  if (editable) out.push(h('button', { class: 'btn outline block', type: 'button', onclick: () => openAddProductSheet(it) }, icon('plus'), '新增其他商品'));
-  if (prof.show.advice && it.advice) out.push(h('div', { class: 'card tone-soft' }, h('div', { class: 'eyebrow' }, '達人建議'), h('p', {}, it.advice)));
-  if (it.warnings.length) out.push(fold(`注意事項（${it.warnings.length}）`, h('ul', { class: 'small' }, it.warnings.map(w => h('li', {}, w)))));
-  if (prof.show.install && it.install.length) out.push(fold('安裝須知（給設計師／水電）', h('div', {}, installList(it.install))));
-  if (prof.show.price && (it.costNotes.length || it.installCost)) out.push(fold('費用參考' + (it.installCost ? `（安裝 ${installText(it.installCost)}）` : ''), h('div', { class: 'stack-sm small' },
-    it.installCost ? h('div', {}, h('b', {}, '安裝工程估算 ' + installText(it.installCost)), it.installCost.note ? h('div', { class: 'muted' }, it.installCost.note) : null) : null,
-    it.costNotes.length ? h('ul', {}, it.costNotes.map(c => h('li', {}, c))) : null)));
-  const reqs = it.requests.filter(r => r.status === 'pending');
-  if (reqs.length && prof.show.notes) out.push(h('div', { class: 'card' }, h('div', { class: 'eyebrow' }, '等 Claude 幫忙查'), reqs.map(r => h('div', { class: 'row between' }, h('div', { class: 'grow' }, h('div', {}, r.query || r.url), h('div', { class: 'tiny' }, `${r.who}・${fmtTime(r.ts)}`)), editable ? h('button', { class: 'btn sm', type: 'button', onclick: () => dispatch({ type: 'updateRequest', itemId: it.id, requestId: r.id, patch: { status: 'done' } }) }, '已處理') : null))));
+  const prof = profileOf(role), editable = canEdit(), out = [pendingBanner()], skip = it.status === 'skipped';
+  const ps = picksOf(it), total = itemTotal(it), need = shortBy(it), gone = goneOption(it);
+  // 1. 這是什麼＋三個重點
+  out.push(h('div', { class: 'card intro' }, h('div', { class: 'row top' }, tile(it), h('p', { class: 'lead' }, it.plain || it.short)),
+    (it.keyPoints || []).length && !skip ? h('ul', { class: 'keys' }, it.keyPoints.map(k => h('li', {}, k))) : null));
+  // 2. 要買的
+  if (ps.length && !skip) {
+    out.push(h('section', { class: 'card tone-accent' }, h('h2', { class: 'h-sec' }, isBought(it) ? '我們買的' : '我們要買的'),
+      ps.map(p => { const v = priceValue(effectivePrice(p.option)); return h('div', { class: 'pick' },
+        h('div', {}, p.backup ? h('div', {}, chip('備案：買不到才買這台', 'tag tag-backup')) : null, h('b', { class: 'mdl' }, `${brandShort(p.option)} ${p.option.model}`), h('div', { class: 'small' }, nameOnly(p.option))),
+        h('div', { class: 'row between' }, h('span', { class: 'price' }, !prof.show.price ? '' : v == null ? '價格待查' : fmtMoney(v)), editable ? stepper(it, p.option, true) : h('span', { class: 'chip s-decided' }, `${p.qty} 台`)),
+        prof.show.price ? h('div', {}, v != null && p.qty > 1 && !p.backup ? h('span', { class: 'small muted' }, `${p.qty} 台共 ${fmtMoney(v * p.qty)}`) : null, p.option.price && p.option.price.note ? h('div', { class: 'tiny' }, p.option.price.note) : null) : null,
+        p.option.availability === 'discontinued' && !isBought(it) ? h('div', { class: 'banner danger small' }, icon('warn'), h('div', {}, '這款買不到了，請在下面「看其他選擇」重選，再把這台按到 0。')) : null,
+        prof.show.links && !isBought(it) && p.option.availability !== 'discontinued' ? linkButtons(p.option, true) : null,
+        editable && (ps.length > 1 || p.backup) ? h('button', { class: 'linkbtn small', type: 'button', onclick: () => dispatch({ type: 'setPickBackup', itemId: it.id, optionId: p.option.id, backup: !p.backup }) }, p.backup ? '改成要買這台' : '改成備案（先不買）') : null); }),
+      total.n && ps.length > 1 ? h('div', { class: 'row between sumline' }, h('b', {}, '合計'), h('span', { class: 'price' }, fmtMoney(total.sum))) : null,
+      it.installCost ? h('div', { class: 'row between small sumline' }, h('span', {}, '安裝施工另外估'), h('b', {}, installText(it.installCost))) : null,
+      need ? h('div', { class: 'banner warn small' }, icon('info'), h('div', {}, `原本說好 ${it.defaultQty} 台，還差 ${need} 台。同款就按「＋」，或在下面選別款。`)) : null));
+  } else if (!skip) out.push(h('div', { class: 'card tone-attn' }, h('b', {}, '還沒選'), h('p', { class: 'small' }, `看下面的選擇，喜歡哪個就按「我要這個」。${(it.defaultQty || 1) > 1 ? `這裡要 ${it.defaultQty} 台，可以買一樣的，也可以各選一台。` : ''}`)));
+  // 3. 要我們決定
   if (prof.show.todos) {
-    const fam = familyTodos(it), des = designerTodos(it);
-    const famOpen = fam.filter(t => !t.done), famDone = fam.filter(t => t.done);
-    out.push(h('div', { class: 'card' }, h('div', { class: 'row between' }, h('div', { class: 'eyebrow' }, `要我們決定（${famOpen.length}）`), editable ? h('button', { class: 'btn sm', type: 'button', onclick: () => openAddTodoSheet(it.id) }, icon('plus'), '新增') : null),
-      fam.length ? h('div', { class: 'stack-sm' }, famOpen.map(t => todoRow(t, it.id, editable)), famDone.map(t => todoRow(t, it.id, editable))) : h('p', { class: 'small muted' }, '沒有要決定的事')));
-    if (des.length) out.push(fold(`給設計師／水電（${des.filter(t => !t.done).length}）`, h('div', { class: 'stack-sm' }, des.map(t => todoRow(t, it.id, editable)))));
+    const fam = familyTodos(it), open = fam.filter(t => !t.done);
+    if (open.length) out.push(h('section', { class: 'card tone-attn' }, h('h2', { class: 'h-sec' }, '要我們決定'), h('div', { class: 'stack-sm' }, open.map(t => todoRow(t, it.id, editable)))));
   }
-  if (prof.show.notes) out.push(h('div', { class: 'card' }, h('div', { class: 'row between' }, h('div', { class: 'eyebrow' }, `留言（${it.notes.length}）`), editable ? h('button', { class: 'btn sm', type: 'button', onclick: () => openNoteSheet(it.id) }, icon('plus'), '留言') : null),
+  // 4. 進度
+  if (!skip && ps.length) out.push(h('section', { class: 'card' }, h('h2', { class: 'h-sec' }, '現在到哪一步？'),
+    h('div', { class: 'status-grid' }, ['choosing', 'decided', 'bought', 'installed'].map(st => h('button', { class: 'btn s-' + st, type: 'button', 'aria-pressed': String(it.status === st), disabled: !editable, onclick: () => { if (it.status === st) return; const e = dispatch({ type: 'setStatus', itemId: it.id, status: st }); if (e) toast(`已改為「${STATUS[st].label}」`, { undoEntryId: e.id }); } }, STATUS[st].label)))));
+  // 5. 其他選擇：還沒選就攤開，選好了就收起來
+  const others = sortedOptions(it).filter(o => !pickQty(it, o.id));
+  const addBtn = editable ? h('button', { class: 'btn outline block', type: 'button', onclick: () => openAddProductSheet(it) }, icon('plus'), '自己加一款') : null;
+  if (prof.show.options && !skip) {
+    if (!ps.length) out.push(h('section', { class: 'stack' }, h('h2', { class: 'h-sec' }, '有這些可以選', h('span', { class: 'count' }, `${others.length} 個`)), others.map(o => optionCard(it, o, { prof, editable })), addBtn));
+    else out.push(fold(others.length ? `看其他選擇（${others.length}）` : '想換別款', h('div', { class: 'stack' }, others.map(o => optionCard(it, o, { prof, editable })), addBtn), { open: !!gone, cls: 'card flat' }));
+  }
+  // 6. 細節，想看再打開
+  const more = [];
+  if (it.warnings.length) more.push(fold('要注意什麼', h('ul', { class: 'plainlist' }, it.warnings.map(w => h('li', {}, w)))));
+  const specs = ps.map(p => ({ p, el: specList(p.option) })).filter(x => x.el);
+  if (prof.show.dims && specs.length) more.push(fold('尺寸和規格', h('div', { class: 'stack' }, specs.map(x => h('div', {}, specs.length > 1 ? h('b', {}, shortModel(x.p.option)) : null, x.el)))));
+  if (prof.show.price && (it.costNotes.length || it.installCost)) more.push(fold('之後還會花什麼錢', h('ul', { class: 'plainlist' }, it.installCost ? h('li', {}, `安裝施工 ${installText(it.installCost)}：${it.installCost.note || ''}`) : null, it.costNotes.map(c => h('li', {}, c)))));
+  const des = designerTodos(it), alerts = alertBlocks(it, prof), note = it.hardReq ? h('p', { class: 'small' }, h('b', {}, '我們的需求：'), it.hardReq) : null;
+  if (prof.show.install && (it.install.length || alerts.length || des.length)) more.push(fold('給設計師和水電看的', h('div', { class: 'stack' }, note, alerts, h('div', {}, installList(it.install)), des.length ? h('div', { class: 'stack-sm' }, h('b', {}, '施工待辦'), des.map(t => todoRow(t, it.id, editable))) : null)));
+  if (more.length && !skip) out.push(h('section', { class: 'stack-sm' }, h('h2', { class: 'h-sec' }, '想知道更多'), more));
+  const reqs = it.requests.filter(r => r.status === 'pending');
+  if (reqs.length && prof.show.notes) out.push(h('div', { class: 'card' }, h('h2', { class: 'h-sec' }, '等 Claude 幫忙查'), reqs.map(r => h('div', { class: 'row between' }, h('div', { class: 'grow' }, h('div', {}, r.query || r.url), h('div', { class: 'tiny' }, `${r.who}・${fmtTime(r.ts)}`)), editable ? h('button', { class: 'btn sm', type: 'button', onclick: () => dispatch({ type: 'updateRequest', itemId: it.id, requestId: r.id, patch: { status: 'done' } }) }, '已處理') : null))));
+  // 7. 留言
+  if (prof.show.notes) out.push(h('section', { class: 'card' }, h('div', { class: 'row between' }, h('h2', { class: 'h-sec' }, '家人留言'), editable ? h('button', { class: 'btn sm', type: 'button', onclick: () => openNoteSheet(it.id) }, icon('plus'), '留言') : null),
     it.notes.length ? h('div', { class: 'stack-sm' }, [...it.notes].reverse().map(n => h('div', { class: 'note' }, h('div', { class: 'row between' }, h('span', { class: 'who' }, n.who), h('span', { class: 'when' }, fmtTime(n.ts, true))), h('div', { class: 'txt' }, n.text), editable && me && n.who === me.name ? h('button', { class: 'linkbtn small', type: 'button', onclick: async () => { if (await confirmDialog({ title: '刪除這則留言？', ok: '刪除', danger: true })) dispatch({ type: 'removeNote', itemId: it.id, noteId: n.id }); } }, '刪除') : null))) : h('p', { class: 'small muted' }, '有想法就寫下來，全家都看得到。')));
+  if (editable) out.push(h('div', { class: 'row wrap foot-links' }, skip ? null : h('button', { class: 'linkbtn small', type: 'button', onclick: () => openAddTodoSheet(it.id) }, '新增待辦'),
+    h('button', { class: 'linkbtn small', type: 'button', onclick: async () => { if (skip) { dispatch({ type: 'setStatus', itemId: it.id, status: ps.length ? 'decided' : 'choosing' }); return; } if (await confirmDialog({ title: `「${it.name}」這次不買？`, text: '會移到清單最下面，之後隨時可以改回來。', ok: '這次不買' })) { const e = dispatch({ type: 'setStatus', itemId: it.id, status: 'skipped' }); if (e) toast('已移到「這次不買」', { undoEntryId: e.id }); } } }, skip ? '還是要買，放回清單' : '這項不買了')));
   return out;
 }
 function installList(list, noPrice) {
@@ -251,11 +274,12 @@ function linkBtn(l, small) {
   const cls = { momo: 'lnk-momo', pchome: 'lnk-pchome', official: 'lnk-official', other: 'lnk-other', 'search-momo': 'lnk-search', 'search-pchome': 'lnk-search' }[l.type] || 'lnk-official';
   return h('a', { class: 'btn ' + cls + (small ? ' sm' : ''), href: l.url, target: '_blank', rel: 'noopener noreferrer', title: l.note || '' }, linkLabel(l), icon('ext'));
 }
-function linkButtons(opt) {
+function linkButtons(opt, lean) {
   const links = opt.links || []; const has = t => links.some(l => l.type === t);
   const kw = opt.cmpKeyword || (opt.brand.split(/[ ／]/)[0] + ' ' + opt.model.split(/[（(／＋]/)[0]).trim();
   const su = searchUrls(kw), cu = compareUrls(kw);
   const direct = links.filter(l => !l.type.startsWith('search')); const search = links.filter(l => l.type.startsWith('search'));
+  if (lean) return h('div', { class: 'link-row lean' }, (direct.length ? direct.filter((l, i) => l.type === 'other' || direct.findIndex(x => x.type === l.type) === i) : search).slice(0, 2).map(l => { const b = linkBtn(l), t = b.firstChild; if (t && t.nodeType === 3) t.textContent = t.textContent.replace(/\s*看商品$/, ''); return b; }), h('a', { class: 'btn lnk-cmp', href: cu.feebee, target: '_blank', rel: 'noopener noreferrer' }, '比價', icon('ext')));
   if (!has('momo') && !has('search-momo')) search.push({ type: 'search-momo', url: su.momo });
   if (!has('pchome') && !has('search-pchome')) search.push({ type: 'search-pchome', url: su.pchome });
   return h('div', { class: 'stack-sm' },
@@ -279,19 +303,17 @@ function reviewsBlock(o) {
     (r.sources || []).length ? h('div', { class: 'tiny' }, '來源：', r.sources.slice(0, 4).map((u, i) => [i ? '、' : '', h('a', { href: u, target: '_blank', rel: 'noopener noreferrer' }, (() => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return '連結'; } })())])) : null));
 }
 function optionCard(it, o, { prof, editable }) {
-  const qty = pickQty(it, o.id), picked = it.pickOptionId === o.id;
-  const kv = [];
-  if (prof.show.dims) { if (o.dims) kv.push(['尺寸', o.dims]); if (o.cutout) kv.push(['開孔／預留', o.cutout]); if (o.power) kv.push(['電源', o.power]); if (o.weight) kv.push(['重量', o.weight]); if (o.other) kv.push(['其他', o.other]); }
+  const qty = pickQty(it, o.id), picked = it.pickOptionId === o.id && !picksOf(it).length;   // 家人選好之後就不再推薦別台
   return h('div', { class: 'opt' + (qty ? ' chosen' : '') + (picked ? ' picked' : '') },
     h('div', { class: 'row wrap' }, picked ? chip('達人推薦', 'pick') : null, tierChip(o.tier), availChip(o.availability), qty ? chip(`已選${qty > 1 ? ' ×' + qty : ''}`, 's-decided') : null),
     h('div', { class: 'model' }, `${o.brand} ${o.model}`),
-    o.name ? h('div', { class: 'name' }, o.name) : null,
+    nameOnly(o) ? h('div', { class: 'name' }, nameOnly(o)) : null,
     o.highlights && o.highlights.length ? h('ul', { class: 'hl' }, o.highlights.slice(0, 3).map(x => h('li', {}, x))) : null,
     picked && it.pickReason ? h('div', { class: 'pick-reason' }, it.pickReason) : null,
     prof.show.price ? priceBlock(o) : null,
     editable ? pickControls(it, o, editable) : null,
-    prof.show.links ? linkButtons(o) : null,
-    kv.length ? fold('規格', h('dl', { class: 'kv' }, kv.map(([k, v]) => [h('dt', {}, k), h('dd', {}, v)]))) : null,
+    prof.show.links ? linkButtons(o, true) : null,
+    prof.show.dims && specList(o) ? fold('尺寸和規格', specList(o)) : null,
     prof.show.advice ? reviewsBlock(o) : null,
     o.note ? h('div', { class: 'small muted' }, '備註：', o.note) : null,
     editable ? h('div', { class: 'row wrap', style: 'gap:.8rem' }, h('button', { class: 'linkbtn small', type: 'button', onclick: () => openPriceSheet(it, o) }, '回報價格／連結'),
@@ -328,12 +350,12 @@ function renderTodos() {
   if (!any) out.push(h('div', { class: 'card tone-soft' }, h('p', { class: 'muted' }, '目前沒有需要家人決定的事，其他都交給設計師與水電。')));
   const desBody = h('div', { class: 'stack' });
   desGroups.forEach(g => { const open = g.todos.filter(t => !t.done); if (open.length) desBody.append(h('section', { class: 'stack' }, h('h2', { class: 'h-sec' }, g.title), h('div', { class: 'stack-sm' }, open.map(t => todoRow(t, g.itemId, editable))))); });
-  const prepGroups = [...new Set(state.prep.map(p => p.group))];
-  prepGroups.forEach(gn => { const ps = state.prep.filter(p => p.group === gn && !p.done); if (ps.length) desBody.append(h('section', { class: 'stack' }, h('h2', { class: 'h-sec' }, '前置工程・' + gn), h('div', { class: 'stack-sm' }, ps.map(p => prepRow(p, editable))))); });
+  const prepGroups = [...new Set(livePrep().map(p => p.group))];
+  prepGroups.forEach(gn => { const ps = livePrep().filter(p => p.group === gn && !p.done); if (ps.length) desBody.append(h('section', { class: 'stack' }, h('h2', { class: 'h-sec' }, '前置工程・' + gn), h('div', { class: 'stack-sm' }, ps.map(p => prepRow(p, editable))))); });
   out.push(fold(`給設計師／水電（${desOpen}）`, desBody, { cls: 'card flat' }));
   const doneList = [];
   [...famGroups, ...desGroups].forEach(g => g.todos.filter(t => t.done).forEach(t => doneList.push(todoRow(t, g.itemId, editable, g.title))));
-  state.prep.filter(p => p.done).forEach(p => doneList.push(prepRow(p, editable)));
+  livePrep().filter(p => p.done).forEach(p => doneList.push(prepRow(p, editable)));
   if (doneList.length) out.push(fold(`已完成（${doneList.length}）`, h('div', { class: 'stack-sm' }, doneList), { cls: 'card flat' }));
   return out;
 }
@@ -426,7 +448,7 @@ function renderDoc(p) {
   const out = [], items = state.items.filter(i => i.status !== 'skipped'), decided = items.filter(i => picksOf(i).length);
   const noPrice = !p.show.price, txt = t => noPrice ? stripPriceSentences(t) : t;
   out.push(h('div', { class: 'doc' }, h('div', { class: 'doc-head' }, h('p', { class: 'eyebrow' }, '設計與水電需求總表'), h('h2', {}, state.meta.title), h('p', { class: 'muted' }, state.meta.subtitle),
-    h('p', { class: 'small muted', style: 'margin-top:.3rem' }, `資料更新：${fmtTime(state.updatedAt, true)}（台灣時間）・已決定 ${decided.length}／${items.length} 項`))));
+    h('p', { class: 'small muted', style: 'margin-top:.3rem' }, `規格查證 ${String(state.meta.researchedAt || '').replace(/-/g, '/')}・清單更新 ${fmtTime(state.updatedAt, true)}・已決定 ${decided.length}／${items.length} 項`))));
   const allVerify = items.flatMap(i => verifyPoints(i, p).map(v => Object.assign({ item: i.name }, v)));
   /* 這塊最重要，預設展開；但十幾條攤在最上面會擋住後面全部內容，所以讀完可以收起來 */
   if (allVerify.length) out.push(h('div', { class: 'doc' }, fold(h('span', { class: 'dsum' }, icon('info'), h('b', {}, `施工前必須確認（${allVerify.length} 項）`)),
@@ -438,16 +460,16 @@ function renderDoc(p) {
     h('div', { class: 'tol tol-top' },
       h('p', { class: 'small' }, '規格書上塞得下，現場不一定裝得進去。以下位置請不要照最小尺寸抓，留一點可調整的餘裕。'),
       h('ul', {}, allTol.map(v => h('li', {}, h('b', {}, v.item), v.tag ? [' ', chip(v.tag, 'tag')] : null, ' ', v.text)))))));
-  out.push(h('div', { class: 'banner info no-print' }, icon('info'), h('div', { class: 'small' }, '每個品項列出「選定型號」（或候選方案）的尺寸、開孔與電源；安裝須知用標籤分 ', tagChip('電'), ' ', tagChip('水'), ' ', tagChip('排風'), ' ', tagChip('尺寸'), '。最下方是全屋前置工程清單。內容由屋主隨時更新，列印前建議重新整理。')));
+  out.push(h('div', { class: 'banner info no-print' }, icon('info'), h('div', { class: 'small' }, '點品項看尺寸、開孔、電源和安裝須知；最下面是全屋前置工程。內容會更新，列印前請重新整理。')));
   if (p.show.install) {
-    const short = t => { const x = (t || '').split(/[；（(，,。]/)[0].trim(); return x.length > 16 ? x.slice(0, 16) + '…' : x; };
-    const quick = items.map(i => { const o = chosenOption(i); const ins = installForProfile(i, p).notes; const tags = [...new Set(ins.map(n => n.tag))]; const powerNote = ins.find(n => n.tag === '電'); const chips = [chip('電：' + short((o && o.power) || (powerNote && powerNote.text) || '—'), 'tag tag-電')]; ['水', '排水', '排風', '搬運'].forEach(t => { if (tags.includes(t)) chips.push(tagChip(t)); }); if (o && o.cutout) chips.push(chip('開孔：' + short(o.cutout), 'tag tag-尺寸')); return h('div', { class: 'row wrap', style: 'padding:.45rem 0;border-top:1px solid var(--line)' }, h('b', { style: 'min-width:7em' }, i.name, (i.defaultQty || 1) > 1 || pickCount(i) > 1 ? h('span', { class: 'tiny' }, ` ×${pickCount(i) || i.defaultQty}`) : null), h('span', { class: 'tiny' }, o ? picksText(i, false) : '未決定'), h('span', { class: 'row wrap', style: 'gap:.3rem' }, chips)); });
+    const volt = t => { const v = String(t || '').match(/(110|220)\s*V/i), w = String(t || '').match(/(\d{2,4})\s*W/); return v ? v[1] + 'V' + (w ? `・${w[1]}W` : '') : /電池/.test(t || '') ? '充電電池' : '—'; };
+    const quick = items.map(i => { const o = chosenOption(i); const ins = installForProfile(i, p).notes; const tags = [...new Set(ins.map(n => n.tag))]; const powerNote = ins.find(n => n.tag === '電'); const chips = [chip('電 ' + volt((o && o.power) || (powerNote && powerNote.text)), 'tag tag-電')]; ['水', '排水', '排風', '搬運'].forEach(t => { if (tags.includes(t)) chips.push(tagChip(t)); }); return h('div', { class: 'row wrap', style: 'padding:.45rem 0;border-top:1px solid var(--line)' }, h('b', { style: 'min-width:7em' }, i.name, (i.defaultQty || 1) > 1 || pickCount(i) > 1 ? h('span', { class: 'tiny' }, ` ×${pickCount(i) || i.defaultQty}`) : null), h('span', { class: 'tiny' }, o ? picksText(i, false) : '未決定'), h('span', { class: 'row wrap', style: 'gap:.3rem' }, chips)); });
     // 需求總表是「一眼掃過」用的，完整內容就在下方各品項，所以設計師版只取每條的第一句
-    const gist = s => { const first = String(s || '').split(/[；。]/)[0].trim(); return first.length > 34 ? first.slice(0, 34) + '…' : first; };
+    const gist = s => { const first = String(s || '').split(/[；。]/)[0].trim(); return first.length > 60 ? first.slice(0, 60) + '…' : first; };
     const brief = p.show.extras === false;
     const rows = items.map(i => { const o = chosenOption(i); const ins = installForProfile(i, p).notes;
       const byTag = t => { const parts = ins.filter(n => t.includes(n.tag)).map(n => txt(n.text)).filter(Boolean);
-        return (brief ? parts.map(gist) : parts).filter(Boolean).join('；'); }; return h('tr', {}, h('td', {}, h('b', {}, i.name), h('div', { class: 'tiny' }, o ? picksText(i, false) : '未決定')), h('td', {}, pickCount(i) || i.defaultQty || 1), h('td', {}, byTag(['電'])), h('td', {}, byTag(['水', '排水'])), h('td', {}, byTag(['排風'])), h('td', {}, [brief ? gist(o && o.cutout) : (o && o.cutout), byTag(['尺寸', '搬運'])].filter(Boolean).join('；'))); });
+        return (brief ? parts.map(gist) : parts).filter(Boolean).join('；'); }; return h('tr', {}, h('td', {}, h('b', {}, i.name), h('div', { class: 'tiny' }, o ? picksText(i, false) : '未決定')), h('td', {}, pickCount(i) || i.defaultQty || 1, shortBy(i) ? h('div', { class: 'tiny' }, `原訂 ${i.defaultQty}`) : null), h('td', {}, byTag(['電'])), h('td', {}, byTag(['水', '排水'])), h('td', {}, byTag(['排風'])), h('td', {}, [o && o.cutout, byTag(['尺寸', '搬運'])].filter(Boolean).join('；'))); });
     out.push(h('div', { class: 'doc' }, h('h3', { class: 'h-room' }, '需求總表'), h('div', { class: 'card flat only-narrow' }, quick, h('p', { class: 'tiny', style: 'margin-top:.4rem' }, '速覽；完整內容見下方各品項。')),
       h('p', { class: 'tiny only-wide', style: 'margin:-.4rem 0 .2rem' }, '速覽；每個品項的完整尺寸、開孔與安裝須知見下方。'), h('div', { class: 'table-wrap only-wide' }, h('table', { class: 'ctable' }, h('thead', {}, h('tr', {}, h('th', {}, '品項'), h('th', {}, '數量'), h('th', {}, '電'), h('th', {}, '給水／排水'), h('th', {}, '排風'), h('th', {}, '尺寸／預留／搬運'))), h('tbody', {}, rows)))));
   }
@@ -456,9 +478,9 @@ function renderDoc(p) {
   state.rooms.forEach(r => { const its = items.filter(i => i.roomId === r.id); if (!its.length) return; const roomEl = h('div', { class: 'room' }, h('h3', {}, r.name, h('span', { class: 'small muted', style: 'font-weight:500;font-family:var(--sans)' }, `${its.length} 項`))); its.forEach(i => roomEl.append(docItem(i, p))); docEl.append(roomEl); });
   out.push(docEl);
   if (p.show.prep) {
-    const groups = [...new Set(state.prep.map(x => x.group))];
+    const groups = [...new Set(livePrep().map(x => x.group))];
     out.push(h('div', { class: 'doc' }, h('h3', { class: 'h-room' }, '全屋前置工程清單'), groups.map(gn => {
-      const ps = state.prep.filter(x => x.group === gn);
+      const ps = livePrep().filter(x => x.group === gn);
       const trades = [...new Set(ps.map(x => x.trade))];
       return fold(h('span', { class: 'dsum' }, h('b', {}, gn), h('span', { class: 'tiny' }, `${ps.length} 條`), trades.map(t => tagChip(t))),
         h('ul', {}, ps.map(x => h('li', { style: x.done ? 'color:var(--ink-3);text-decoration:line-through' : '' }, tagChip(x.trade), ' ', x.text))));
@@ -485,7 +507,7 @@ function docItem(i, p) {
   const ps = picksOf(i), noPrice = !p.show.price, txt = t => noPrice ? stripPriceSentences(t) : t;
   const lean = p.show.extras === false;   // 設計師版：只留施工要用的東西
   const el = h('div', { class: 'ditem' });
-  if (i.hardReq) el.append(h('p', { class: 'small' }, h('b', {}, '硬需求：'), i.hardReq));
+  if (i.hardReq) el.append(h('p', { class: 'small' }, h('b', {}, '屋主需求：'), i.hardReq));
   alertBlocks(i, p).forEach(b => el.append(b));
   const optBlock = (opt, label, qty) => {
     const rows = []; const hl = p.show.highlights === false ? [] : (opt.highlights || []).map(txt).filter(Boolean);
@@ -497,7 +519,7 @@ function docItem(i, p) {
         rows.push([k, t]); });
     }
     if (p.show.price) rows.push(['價格', priceText(effectivePrice(opt))]);
-    return h('div', {}, h('div', { style: 'font-weight:800' }, label ? label + '：' : '', `${opt.brand} ${opt.model}`, qty > 1 ? ` ×${qty}` : '', lean ? null : [' ', tierChip(opt.tier)], lean || i.pickOptionId !== opt.id ? null : [' ', chip('達人推薦', 'pick')]), txt(opt.name) ? h('div', { class: 'small muted' }, txt(opt.name)) : null,
+    return h('div', {}, h('div', { style: 'font-weight:800' }, label ? label + '：' : '', `${opt.brand} ${opt.model}`, qty > 1 ? ` ×${qty}` : '', lean ? null : [' ', tierChip(opt.tier)], lean || ps.length || i.pickOptionId !== opt.id ? null : [' ', chip('達人推薦', 'pick')]), txt(nameOnly(opt)) ? h('div', { class: 'small muted' }, txt(nameOnly(opt))) : null,
       hl.length ? h('ul', { class: 'small muted', style: 'margin:.2rem 0' }, hl.map(x => h('li', {}, x))) : null,
       rows.length ? h('table', {}, h('tbody', {}, rows.map(([k, v]) => h('tr', {}, h('th', {}, k), h('td', {}, v))))) : null, p.show.links ? linkButtons(opt) : null);
   };
@@ -507,7 +529,7 @@ function docItem(i, p) {
   if (p.show.install && i.install.length) {
     const ins = installForProfile(i, p);
     if (ins.notes.length) el.append(h('div', {}, h('div', { class: 'eyebrow', style: 'margin-top:.3rem' }, '安裝須知'), installList(ins.notes, noPrice)));
-    if (ins.hidden.length) el.append(h('details', { class: 'fold hidden-notes no-print' },
+    if (ins.hidden.length && !lean) el.append(h('details', { class: 'fold hidden-notes no-print' },
       h('summary', {}, `已隱藏 ${ins.hidden.length} 句其他候選機型的說明`),
       h('ul', { class: 'small muted' }, ins.hidden.map(x => h('li', {}, tagChip(x.tag), ' ', x.text)))));
   }
@@ -516,14 +538,14 @@ function docItem(i, p) {
   if (p.show.price && i.costNotes.length) el.append(h('div', {}, h('div', { class: 'eyebrow', style: 'margin-top:.3rem' }, '費用參考'), h('ul', { class: 'small' }, i.costNotes.map(c => h('li', {}, c)))));
   if (p.show.notes && i.notes.length) el.append(h('div', {}, h('div', { class: 'eyebrow', style: 'margin-top:.3rem' }, '家人留言'), i.notes.map(n => h('div', { class: 'note' }, h('span', { class: 'who' }, n.who), ' ', h('span', { class: 'when' }, fmtTime(n.ts, true)), h('div', { class: 'txt' }, n.text)))));
   const dt = designerTodosFor(i, p); if (p.show.todos && dt.todos.length) el.append(h('div', {}, h('div', { class: 'eyebrow', style: 'margin-top:.3rem' }, '待確認／待施工'), h('ul', { class: 'small' }, dt.todos.map(t => h('li', { style: t.done ? 'text-decoration:line-through;color:var(--ink-3)' : '' }, t.text)))));
-  if (dt.hidden.length) el.append(h('details', { class: 'fold hidden-notes no-print' },
+  if (dt.hidden.length && !lean) el.append(h('details', { class: 'fold hidden-notes no-print' },
     h('summary', {}, `已隱藏 ${dt.hidden.length} 條待辦（家人已拍板或屬其他候選機型）`),
     h('ul', { class: 'small muted' }, dt.hidden.map(x => h('li', {}, chip(x.tag, 'tag'), ' ', x.text)))));
   /* 摘要列就要看得出「這項是什麼、選了哪台、有沒有雷」，不展開也能一路掃下去 */
   const sum = h('span', { class: 'dsum' }, tile(i), h('b', {}, i.name),
     h('span', { class: 'tiny' }, ps.length ? picksText(i, false) : '未決定'),
     ps.length ? (pickCount(i) > 1 ? chip(`共 ${pickCount(i)} 台`, 'tag') : null) : ((i.defaultQty || 1) > 1 ? chip(`建議 ${i.defaultQty} 台`, 'tag') : null),
-    lean || !i.hardReq ? null : chip('硬需求', 'tag'),
+    
     hasAlerts(i) ? chip('需確認', 'tag tag-alert') : null,
     lean ? null : statusChip(i.status));
   return fold(sum, el, { cls: 'ditem-fold' });

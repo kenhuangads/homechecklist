@@ -182,7 +182,9 @@ function itemTotal(it) { let sum = 0, n = 0; realPicks(it).forEach(p => { const 
 /* 目錄退場的待辦：內容已經在安裝須知講過，或決策已拍板而失效。
    雲端的待辦不會被目錄更新覆寫，所以用 id 名單隱藏，家人不必逐條手動刪，日後拿掉 id 就會回來。 */
 const isRetired = (it, t) => Array.isArray(it.retiredTodos) && it.retiredTodos.includes(t.id);
-const liveTodos = it => (it.todos || []).filter(t => !isRetired(it, t));
+const liveTodos = it => it.status === 'skipped' ? [] : (it.todos || []).filter(t => !isRetired(it, t));   // 不買的品項，待辦也一起收起來
+/* 前置工程若綁定某個品項（itemId），那個品項標成「不需要」時就不顯示；改回來會自動出現 */
+const livePrep = () => state.prep.filter(p => { const it = p.itemId && item(p.itemId); return !(it && it.status === 'skipped'); });
 const familyTodos = it => liveTodos(it).filter(t => t.for === 'family');
 const designerTodos = it => liveTodos(it).filter(t => t.for !== 'family');
 function installRange(items) { let min = 0, max = 0, n = 0; (items || []).forEach(i => { const c = i.installCost; if (!c) return; const lo = typeof c.min === 'number' ? c.min : (typeof c.max === 'number' ? c.max : 0); const hi = typeof c.max === 'number' ? c.max : lo; if (!lo && !hi) return; min += lo; max += hi; n++; }); return { min, max, n }; }
@@ -315,7 +317,9 @@ function keepForProfile(it, p, list) {
 }
 function verifyPoints(it, p) {
   const manual = keepForProfile(it, p, it.verify);
-  return manual.length ? manual : autoVerify(it);
+  const list = manual.length ? manual : autoVerify(it), n = pickCount(it), need = it.defaultQty || 1;
+  /* 台數還沒選滿：先照原訂台數預留，免得水電少拉一處 */
+  return n && n < need ? [...list, { tag: '台數未定', text: `原訂 ${need} 台，目前選了 ${n} 台。水電請先照 ${need} 台預留。` }] : list;
 }
 /* 實務經驗提醒：規格上塞得下、現場不見得裝得進去。
    例如櫥下飲水機照原廠 500×250 mm 規劃，遇到水槽盆體與存水彎就放不下。
@@ -335,8 +339,10 @@ function livePrice(o) {
   return { amount: p.low, list: p.list, qty: p.qty, button: p.button, checkedAt: prices.checkedAt };
 }
 function effectivePrice(o) {
-  const lp = livePrice(o);
-  if (lp && lp.qty > 0 && lp.amount > 0) return { amount: lp.amount, min: lp.amount, max: lp.amount, source: 'pchome', checkedAt: lp.checkedAt, live: true, note: o.price && o.price.note };
+  const lp = livePrice(o), sp = o.price;
+  /* 其他通路 30 天內查到更便宜的價，就用那個；過期就回到每天更新的 PChome 價 */
+  const fresh = sp && sp.source !== 'pchome' && typeof sp.amount === 'number' && sp.checkedAt && Date.now() - new Date(sp.checkedAt).getTime() < 30 * 864e5;
+  if (lp && lp.qty > 0 && lp.amount > 0 && !(fresh && sp.amount < lp.amount)) return { amount: lp.amount, min: lp.amount, max: lp.amount, source: 'pchome', checkedAt: lp.checkedAt, live: true, note: o.price && o.price.note };
   return o.price;
 }
 
@@ -465,7 +471,7 @@ function normalize(s) {
     if (it.status === 'decided' && !it.picks.length) it.status = 'choosing'; });
   return s;
 }
-const CATALOG_ITEM_FIELDS = ['name', 'short', 'hardReq', 'advice', 'warnings', 'install', 'costNotes', 'pickOptionId', 'pickReason', 'roomId', 'defaultQty', 'installCost', 'verify', 'tolerance', 'retiredTodos'];
+const CATALOG_ITEM_FIELDS = ['name', 'short', 'hardReq', 'advice', 'warnings', 'install', 'costNotes', 'pickOptionId', 'pickReason', 'roomId', 'defaultQty', 'installCost', 'verify', 'tolerance', 'retiredTodos', 'plain', 'keyPoints'];
 const CATALOG_OPTION_FIELDS = ['key', 'tier', 'brand', 'model', 'name', 'highlights', 'dims', 'cutout', 'power', 'weight', 'other', 'price', 'links', 'availability', 'storeName', 'researchNote', 'checkedAt', 'cmpKeyword', 'reviews'];
 function mergeCatalog(remote, seed) {
   remote.meta = Object.assign({}, remote.meta, seed.meta); remote.profiles = clone(seed.profiles); remote.rooms = clone(seed.rooms); remote.budget = clone(seed.budget);
@@ -506,7 +512,7 @@ function mergeCatalog(remote, seed) {
     /* 機型已經進到目錄＝Claude 查完了，把「請 Claude 幫忙查」的待處理詢問結案 */
     (ri.requests || []).forEach(r => { if (r.status === 'pending' && r.optionId && si.options.some(so => so.id === r.optionId)) { r.status = 'done'; r.doneBy = 'Claude'; r.doneAt = new Date().toISOString(); } });
   });
-  seed.prep.forEach(sp => { const rp = remote.prep.find(p => p.id === sp.id); if (rp) { rp.text = sp.text; rp.group = sp.group; rp.trade = sp.trade; } else remote.prep.push(clone(sp)); });
+  seed.prep.forEach(sp => { const rp = remote.prep.find(p => p.id === sp.id); if (rp) { rp.text = sp.text; rp.group = sp.group; rp.trade = sp.trade; if (sp.itemId) rp.itemId = sp.itemId; } else remote.prep.push(clone(sp)); });
   remote.catalogVersion = seed.catalogVersion;
 }
 
