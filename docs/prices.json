@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-24T09:57:37.377Z",
+  "checkedAt": "2026-12-25T10:00:23.644Z",
   "source": "PChome 24h prodapi (每日自動更新)",
   "pchome": {
     "DPAL22-A900I2U6X": {
@@ -47,7 +47,7 @@
     "DMAGOA-A900KAR7L": {
       "low": 4980,
       "list": 4980,
-      "qty": 13,
+      "qty": 12,
       "button": "ForSale"
     },
     "DMAGR0-A900K1RIJ": {
@@ -158,7 +158,7 @@
       "qty": 3,
       "button": "ForSale"
     },
-    "DMCI01-A900I4EU0-002": {
+    "DMCI01-A900I4EU0-003": {
       "low": 54800,
       "list": 54800,
       "qty": 3,
@@ -170,7 +170,7 @@
       "qty": 3,
       "button": "ForSale"
     },
-    "DMCI01-A900I4EU0-003": {
+    "DMCI01-A900I4EU0-002": {
       "low": 54800,
       "list": 54800,
       "qty": 3,
@@ -219,37 +219,37 @@
       "button": "NotReady"
     },
     "DEDW02-A900K5B4X": {
-      "low": 163590,
+      "low": 172200,
       "list": 172200,
       "qty": 10,
       "button": "ForSale"
     },
     "DEDW02-A900K5B4X-001": {
-      "low": 163590,
+      "low": 172200,
       "list": 172200,
       "qty": 10,
       "button": "ForSale"
     },
     "DEDW02-A900K5B9K": {
-      "low": 123082,
+      "low": 129560,
       "list": 129560,
       "qty": 10,
       "button": "ForSale"
     },
     "DEDW02-A900K5B9K-001": {
-      "low": 123082,
+      "low": 129560,
       "list": 129560,
       "qty": 10,
       "button": "ForSale"
     },
     "DEDW02-A900K5BBS": {
-      "low": 106723,
+      "low": 112340,
       "list": 112340,
       "qty": 8,
       "button": "ForSale"
     },
     "DEDW02-A900K5BBS-001": {
-      "low": 106723,
+      "low": 112340,
       "list": 112340,
       "qty": 8,
       "button": "ForSale"
@@ -281,7 +281,7 @@
     "DMAZ67-A900BSZZ7": {
       "low": 8100,
       "list": 8100,
-      "qty": 20,
+      "qty": 19,
       "button": "ForSale"
     },
     "DPAL3O-A900HYXY7": {
@@ -329,11 +329,11 @@
     "DPAD06-A900J477W": {
       "low": 76900,
       "list": 76900,
-      "qty": 5,
+      "qty": 4,
       "button": "ForSale"
     },
     "DPADO2-A900K7L2F": {
-      "low": 94900,
+      "low": 85410,
       "list": 94900,
       "qty": 2,
       "button": "ForSale"
