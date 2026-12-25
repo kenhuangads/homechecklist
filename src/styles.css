@@ -1,15 +1,15 @@
-/* ===== 南投老家翻修清單 v2 — 「老屋」：薄荷綠木門、鐵窗花、磚紅 =====
+/* ===== 南投老家翻修清單 v2 — 「老屋・晴天」：亮藍天空、番茄紅屋頂、向日葵黃、鐵窗花 =====
    Tokens: light on :root; dark via guarded media query + data-theme. Base 19px, rem everywhere. */
 :root {
-  --bg: #E3EEE7; --bg-2: #EEF1E4; --surface: #FFFEFB; --surface-2: #EDF3EC; --surface-3: #DDE8DF;
-  --ink: #21332A; --ink-2: #4C5E54; --ink-3: #56675D; --line: #DBE5DB; --line-strong: #7F9387;
-  --accent: #2A6650; --accent-ink: #FFFFFF; --accent-soft: #D9EADF; --accent-deep: #1F5341;
-  --attn: #714E00; --attn-soft: #FBEFCF; --ok: #23663F; --ok-soft: #DCEFE3; --danger: #A62C17; --danger-soft: #F9E0D8;
-  --r-kitchen: #FBE9BC; --r-water: #D3E7F2; --r-bath: #D3EBDC; --r-living: #F8DDE5; --r-entry: #F9DACF; --r-hvac: #DAE6EA; --r-next: #D9EADF;
-  --shadow: 0 1px 2px rgba(33,70,52,.06), 0 8px 22px -8px rgba(33,70,52,.18);
-  --sky: #CFE6E3; --wall: #FBF7EC; --slab: #D9CDB6; --brick: #C4492F; --grille-bg: #2A6650; --grille-line: #CDE2D6;
+  --surface-0: #FFFFFF; --bg: #E6F6FF; --bg-2: #FFF6DA; --surface: #FFFFFF; --surface-2: #F1F6FB; --surface-3: #E0EAF3;
+  --ink: #1B2440; --ink-2: #46506B; --ink-3: #566079; --line: #DDE6EF; --line-strong: #7A889E;
+  --accent: #D3371A; --accent-ink: #FFFFFF; --accent-soft: #FFE2D8; --accent-deep: #A92A10;
+  --attn: #6E4900; --attn-soft: #FFEBA6; --ok: #0B6B43; --ok-soft: #CFF5E0; --danger: #B3202C; --danger-soft: #FFDDDD;
+  --r-kitchen: #FFD95A; --r-water: #A8DFFC; --r-bath: #9DE8C3; --r-living: #FFBAD3; --r-entry: #FFC096; --r-hvac: #BFD8FF; --r-next: #FFE2D8;
+  --shadow: 0 1px 2px rgba(27,46,90,.06), 0 8px 22px -8px rgba(27,46,90,.18);
+  --sky: #86D6FA; --wall: #FFFFFF; --slab: #FFFFFF; --brick: #F0502E; --grille-bg: #E8482A; --grille-line: #FFE08A;
   --radius: 20px; --radius-sm: 14px; --tap: 3.3rem;
-  --art-p: #2F6F8F; --art-a: #C9573D; --art-s: #E9B548; --art-g: #4C9A6E; --art-k: #EBB0A6; --art-d: #26382F; --art-sky: #CFE6E3; --art-b: #6CA7C4; --art-m: #F4EFE2; --art-w: #FFFFFF; --art-o: #A9744F; --art-steel: #C3D0D0; --art-steel2: #94A6A7;
+  --art-p: #1B7FD1; --art-a: #F0502E; --art-s: #FFC21F; --art-g: #22B573; --art-k: #FF9DB8; --art-d: #1F2A44; --art-sky: #BDEBFF; --art-b: #35A7F0; --art-m: #FFF6DC; --art-w: #FFFFFF; --art-o: #C27A45; --art-steel: #D3DEE8; --art-steel2: #8FA3B8;
   --num: "Rubik", "Huninn", "Noto Sans TC", system-ui, sans-serif;
   --display: "Huninn", "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
   --sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
@@ -17,24 +17,24 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #15201A; --bg-2: #1A241C; --surface: #202D26; --surface-2: #2A3930; --surface-3: #35473C;
-    --ink: #EDF3EC; --ink-2: #BCCBC1; --ink-3: #A3B5A9; --line: #31423A; --line-strong: #6B8175;
-    --accent: #86CBAA; --accent-ink: #0E2019; --accent-soft: #284638; --accent-deep: #AEE0C8;
-    --attn: #EBC062; --attn-soft: #3F351C; --ok: #7FCB98; --ok-soft: #1F3F2C; --danger: #F5A592; --danger-soft: #47251D;
-    --r-kitchen: #4F4322; --r-water: #234252; --r-bath: #264B37; --r-living: #503643; --r-entry: #56342A; --r-hvac: #2C444E; --r-next: #284638;
+    --surface-0: #141B2F; --bg: #12182B; --bg-2: #161D33; --surface: #1E2740; --surface-2: #28324F; --surface-3: #344062;
+    --ink: #F3F6FF; --ink-2: #C2CBE2; --ink-3: #A6B1CD; --line: #303B5A; --line-strong: #7583A6;
+    --accent: #FF9270; --accent-ink: #2B0D04; --accent-soft: #5A2C22; --accent-deep: #FFB79F;
+    --attn: #FFD257; --attn-soft: #4A3C12; --ok: #63DFA2; --ok-soft: #15452F; --danger: #FF9C9C; --danger-soft: #55222A;
+    --r-kitchen: #7A5D10; --r-water: #14587C; --r-bath: #14694A; --r-living: #83345A; --r-entry: #86462A; --r-hvac: #2F4E86; --r-next: #5A2C22;
     --shadow: 0 1px 2px rgba(0,0,0,.35), 0 8px 22px -8px rgba(0,0,0,.5);
-    --sky: #1D3A3C; --wall: #35473C; --slab: #4B5D50; --brick: #A8422B; --grille-bg: #1D4738; --grille-line: #6FA58D;
+    --sky: #17507A; --wall: #344062; --slab: #46547A; --brick: #E8482A; --grille-bg: #B93419; --grille-line: #FFCB5C;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-    --bg: #15201A; --bg-2: #1A241C; --surface: #202D26; --surface-2: #2A3930; --surface-3: #35473C;
-    --ink: #EDF3EC; --ink-2: #BCCBC1; --ink-3: #A3B5A9; --line: #31423A; --line-strong: #6B8175;
-    --accent: #86CBAA; --accent-ink: #0E2019; --accent-soft: #284638; --accent-deep: #AEE0C8;
-    --attn: #EBC062; --attn-soft: #3F351C; --ok: #7FCB98; --ok-soft: #1F3F2C; --danger: #F5A592; --danger-soft: #47251D;
-    --r-kitchen: #4F4322; --r-water: #234252; --r-bath: #264B37; --r-living: #503643; --r-entry: #56342A; --r-hvac: #2C444E; --r-next: #284638;
+    --surface-0: #141B2F; --bg: #12182B; --bg-2: #161D33; --surface: #1E2740; --surface-2: #28324F; --surface-3: #344062;
+    --ink: #F3F6FF; --ink-2: #C2CBE2; --ink-3: #A6B1CD; --line: #303B5A; --line-strong: #7583A6;
+    --accent: #FF9270; --accent-ink: #2B0D04; --accent-soft: #5A2C22; --accent-deep: #FFB79F;
+    --attn: #FFD257; --attn-soft: #4A3C12; --ok: #63DFA2; --ok-soft: #15452F; --danger: #FF9C9C; --danger-soft: #55222A;
+    --r-kitchen: #7A5D10; --r-water: #14587C; --r-bath: #14694A; --r-living: #83345A; --r-entry: #86462A; --r-hvac: #2F4E86; --r-next: #5A2C22;
     --shadow: 0 1px 2px rgba(0,0,0,.35), 0 8px 22px -8px rgba(0,0,0,.5);
-    --sky: #1D3A3C; --wall: #35473C; --slab: #4B5D50; --brick: #A8422B; --grille-bg: #1D4738; --grille-line: #6FA58D;
+    --sky: #17507A; --wall: #344062; --slab: #46547A; --brick: #E8482A; --grille-bg: #B93419; --grille-line: #FFCB5C;
   color-scheme: dark;
 }
 html { font-size: 19px; -webkit-text-size-adjust: 100%; }
@@ -42,7 +42,7 @@ html[data-font="lg"] { font-size: 21.5px; }
 html[data-font="xl"] { font-size: 24px; }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
-body { background: linear-gradient(170deg, var(--bg), var(--bg-2) 1400px); color: var(--ink); font-family: var(--sans); line-height: 1.55; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; overflow-wrap: anywhere; }
+body { background: linear-gradient(170deg, var(--bg), var(--surface-0) 700px, var(--bg-2) 1500px); color: var(--ink); font-family: var(--sans); line-height: 1.55; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; overflow-wrap: anywhere; }
 button, input, textarea, select { font: inherit; color: inherit; }
 a { color: var(--accent-deep); }
 h1, h2, h3, h4 { margin: 0; line-height: 1.25; text-wrap: balance; }
@@ -455,8 +455,8 @@ dialog.tut h2 { font-family: var(--display); font-weight: 700; }
 .app { overflow-x: clip; } @media (min-width: 720px) { .app { overflow-x: visible; } body { overflow-x: clip; } }
 .topbar { background: var(--surface); backdrop-filter: none; border-bottom: 0; box-shadow: 0 0 0 100vmax var(--surface); clip-path: inset(0 -100vmax); }
 .topbar h1 { font-family: var(--display); }
-.tabbar { border-top: 0; box-shadow: 0 -6px 20px -8px rgba(33,70,52,.22); }
-.tabbar button .badge { background: #C4492F; }
+.tabbar { border-top: 0; box-shadow: 0 -6px 20px -8px rgba(27,46,90,.22); }
+.tabbar button .badge { background: #D3371A; }
 
 /* 家電小圖 */
 .iart { display: inline-flex; flex: none; } .iart svg { width: 100%; height: 100%; display: block; }
@@ -484,13 +484,13 @@ dialog.tut h2 { font-family: var(--display); font-weight: 700; }
 .hroom { appearance: none; border: 0; cursor: pointer; color: var(--ink); padding: .4rem .15rem .45rem; min-height: 5.6rem; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: .3rem; min-width: 0; font: inherit; transition: filter .15s; }
 .hroom:active { filter: brightness(.94); }
 .hroom .hname { text-wrap: balance; font-family: var(--display); font-size: .92rem; line-height: 1.25; display: inline-flex; align-items: center; justify-content: center; gap: .3rem; text-align: center; }
-.hroom .hdot { font: 700 .82rem/1.4rem var(--num); min-width: 1.4rem; height: 1.4rem; border-radius: 999px; background: #C4492F; color: #fff; flex: none; }
+.hroom .hdot { font: 700 .82rem/1.4rem var(--num); min-width: 1.4rem; height: 1.4rem; border-radius: 999px; background: #D3371A; color: #fff; flex: none; }
 .hroom .hitems { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: .2rem .3rem; } .hroom .iart { width: 1.75rem; height: 1.75rem; }
 .floor:not(.f1) .hname, .roof .hname { font-size: 1rem; }
 .floor:not(.f1) .hroom .iart { width: 2.3rem; height: 2.3rem; } .floor:not(.f1) .hroom .hitems { gap: .3rem .8rem; }
 .hroom.r-kitchen { background: var(--r-kitchen); } .hroom.r-bath { background: var(--r-bath); } .hroom.r-living { background: var(--r-living); } .hroom.r-entry { background: var(--r-entry); } .hroom.r-hvac { background: var(--r-hvac); }
 /* 水塔 */
-.hroom.r-water { position: relative; min-height: 4.4rem; padding: .5rem 1rem .4rem; border-radius: 1.6rem 1.6rem .3rem .3rem / 1rem 1rem .3rem .3rem; background: linear-gradient(90deg, #BFD0D4, #F3F8F8 38%, #DCE7E9 62%, #AFC3C8); color: #21332A; }
+.hroom.r-water { position: relative; min-height: 4.4rem; padding: .5rem 1rem .4rem; border-radius: 1.6rem 1.6rem .3rem .3rem / 1rem 1rem .3rem .3rem; background: linear-gradient(90deg, #C3D6E6, #FFFFFF 38%, #E8F1F8 62%, #B4CADC); color: #1B2440; }
 .house .roof .hroom { margin-bottom: 0; }
 
 /* 品項列：同一個空間一張面板，用留白分列 */
@@ -556,7 +556,7 @@ details.fold.card > summary { min-height: 3.6rem; }
 /* 字放大時：房子改兩欄，標題不擠 */
 @media (max-width: 480px) { html[data-font="lg"] .hero .h-hero { font-size: 1.7rem; } html[data-font="xl"] .hero .h-hero { font-size: 1.45rem; } html[data-font="xl"] .house .floor.f1, html[data-font="lg"] .house .floor.f1 { grid-auto-flow: row; grid-template-columns: 1fr 1fr; } html[data-font="xl"] .hero .steps { font-size: .85rem; gap: .8rem; } html[data-font="xl"] .hname { font-size: .85rem !important; } html[data-font="xl"] .floor.f1 .hroom:first-child, html[data-font="lg"] .floor.f1 .hroom:first-child { grid-column: 1 / -1; } }
 @media (hover: hover) { .item-row:hover, .ask:hover b { background: var(--surface-2); } .ask:hover b { background: none; text-decoration: underline; } .hroom:hover { filter: brightness(.97); } }
-:root[data-theme="dark"] { --art-d: #587468; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --art-d: #587468; } }
+:root[data-theme="dark"] { --art-d: #5D6E9C; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --art-d: #5D6E9C; } }
 @media print { body { background: #fff; } .doc details.fold, .card { box-shadow: none; } .vlist { grid-template-columns: 1fr 1fr; } .tile { border: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; } .doc details.verify-fold { border: 1.5px solid var(--attn); padding: .4rem .7rem; } }
 .chip.tag { background: var(--surface-2); } .vrow .chip.tag { background: var(--surface); }
 .hero .btn.lg { min-height: 3.3rem; }
@@ -565,3 +565,8 @@ details.fold.card > summary { min-height: 3.6rem; }
 .doc .ctable { background: var(--surface); }
 .doc-mode .topbar h1 { text-align: left; padding-left: .3rem; }
 @media print { .tol-top { padding: 0 .8rem; } }
+/* 紅色只留給按鈕、已選取和要處理的件數；說明用藍、進度用綠 */
+.hero .bar { background: color-mix(in srgb, var(--surface) 65%, transparent); } .hero .bar i { background: var(--art-g); }
+.budget-now .big-total { color: var(--ink); }
+.banner.info, .pick-reason { background: color-mix(in srgb, var(--r-water) 45%, var(--surface)); color: var(--ink); }
+.keys li::before { background: var(--art-b); } .opt ul.hl li::marker { color: var(--art-b); }
