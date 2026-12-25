@@ -147,25 +147,17 @@ async function openSnapshotsSheet() {
 }
 
 /* ---------- tutorial ---------- */
-const TUT_PICS = {
-  house: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 58 60 24l42 34"/><path d="M30 52v46h60V52"/><rect x="50" y="66" width="20" height="32" rx="2"/><path d="M40 30v-10h10"/><path d="M76 70h10M76 80h10"/></svg>',
-  tap: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="30" width="88" height="36" rx="10"/><path d="M32 48h40"/><path d="M78 70c0-6 10-6 10 0v18c0 10-8 16-16 16H64l-12-14c-3-4 2-9 6-6l6 5V58c0-6 10-6 10 0v12"/></svg>',
-  check: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="22" width="28" height="28" rx="6"/><path d="m25 36 7 7 12-14"/><path d="M56 36h46"/><rect x="18" y="70" width="28" height="28" rx="6"/><path d="M56 84h46"/></svg>',
-  undo: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="62" r="36"/><path d="M60 40v22l14 10"/><path d="M24 40l-8-12M24 40l12-6"/></svg>',
-  share: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="60" r="11"/><circle cx="86" cy="30" r="11"/><circle cx="86" cy="90" r="11"/><path d="m40 54 36-19M40 66l36 19"/></svg>',
-  doc: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="26" y="14" width="68" height="92" rx="6"/><path d="M40 36h40M40 52h40M40 68h24"/><path d="M40 88h16"/></svg>'
-};
 function showTutorial(kind) {
   const steps = kind === 'designer' ? [
-    { pic: 'doc', t: '這是一份需求總表', d: '屋主選好的家電，自動整理成尺寸、開孔、電壓迴路、給排水與排風需求。' },
-    { pic: 'check', t: '顏色標籤＝工種', d: '黃色「電」、藍色「水」、綠色「排風」、紫色「尺寸」。最下面是全屋前置工程與自來水硬度。' },
-    { pic: 'share', t: '可以列印、也可以轉傳', d: '右上角「列印」印成 A4；內容隨時更新，打開就是最新版。' }
+    { pic: 'docs', t: '這是一份需求總表', d: '屋主選好的家電，自動整理成尺寸、開孔、電壓迴路、給排水與排風需求。' },
+    { pic: 'done', t: '顏色標籤＝工種', d: '黃色「電」、藍色「水」、綠色「排風」、紫色「尺寸」。最下面是全屋前置工程與自來水硬度。' },
+    { pic: 'house', t: '可以列印、也可以轉傳', d: '右上角「列印」印成 A4；內容隨時更新，打開就是最新版。' }
   ] : [
     { pic: 'house', t: '全家一起看的清單', d: '老家要買哪些家電、多少錢，都在這裡。網址固定、不用登入。' },
-    { pic: 'tap', t: '點進去看重點', d: '每一項都用一句話說明，加上最多三個重點。想換別台，打開「看其他選擇」按「我要這個」。' },
-    { pic: 'check', t: '決定好就打勾', d: '首頁會列出還要決定的事。買好了，就把那一項改成「已購買」。' },
-    { pic: 'undo', t: '改錯了不用怕', d: '每一筆修改都有紀錄，按「還原」就回到之前。' },
-    { pic: 'share', t: '傳給別人', d: '到「更多」可以傳給家人，或傳給設計師看尺寸和水電需求。' }
+    { pic: 'sofa', t: '點進去看重點', d: '每一項都用一句話說明，加上最多三個重點。想換別台，打開「看其他選擇」按「我要這個」。' },
+    { pic: 'done', t: '決定好就打勾', d: '首頁會列出還要決定的事。買好了，就把那一項改成「已購買」。' },
+    { pic: 'docs', t: '改錯了不用怕', d: '每一筆修改都有紀錄，按「還原」就回到之前。' },
+    { pic: 'talk', t: '傳給別人', d: '到「更多」可以傳給家人，或傳給設計師看尺寸和水電需求。' }
   ];
   let i = 0;
   const dlg = h('dialog', { class: 'tut' });
@@ -173,7 +165,7 @@ function showTutorial(kind) {
   const done = () => { try { dlg.close(); } catch {} dlg.remove(); store.set(kind === 'designer' ? KEYS.tut + '_designer' : KEYS.tut, 1); };
   const draw = () => {
     const s = steps[i];
-    const pic = h('div', { class: 'pic', style: 'color:var(--accent)' }); pic.innerHTML = TUT_PICS[s.pic];
+    const pic = scene(s.pic, 'pic');
     wrap.replaceChildren(
       h('div', { class: 'row between' }, h('span', { class: 'eyebrow' }, `操作教學 ${i + 1}／${steps.length}`), h('button', { class: 'linkbtn', type: 'button', onclick: done }, '跳過')),
       pic, h('h2', {}, s.t), h('p', {}, s.d), h('div', { class: 'spacer' }),

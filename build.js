@@ -3,7 +3,9 @@
 const fs = require('fs'); const path = require('path');
 const src = p => fs.readFileSync(path.join(__dirname, 'src', p), 'utf8');
 const css = src('styles.css');
-const js = ['app.part1.js', 'app.part2.js', 'app.part3.js'].map(src).join('\n');
+// 場景插畫（src/art/*.svg）直接內嵌，網站維持單一檔案
+const scenes = Object.fromEntries(fs.readdirSync(path.join(__dirname, 'src', 'art')).filter(f => f.endsWith('.svg')).sort().map(f => [f.replace(/\.svg$/, ''), src('art/' + f).trim()]));
+const js = `const SCENES = ${JSON.stringify(scenes)};\n` + ['app.part1.js', 'app.art.js', 'app.part2.js', 'app.part3.js'].map(src).join('\n');
 const seed = JSON.parse(src('seed.json'));
 seed.history = []; seed.todos = []; seed.items.forEach(it => { it.notes = []; it.requests = []; });
 if (!seed.catalogVersion) seed.catalogVersion = Number(new Date().toISOString().slice(0, 10).replace(/-/g, '') + '01');

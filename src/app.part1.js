@@ -11,7 +11,7 @@ const STATUS = {
 };
 const SOURCE_LABEL = { momo: 'MOMO', pchome: 'PChome', official: '官網', other: '經銷商', family: '家人回報', search: '搜尋' };
 const TAG_ORDER = ['電', '水', '排水', '排風', '尺寸', '搬運', '木作', '其他'];
-const ROOM_TILE = { kitchen: 'r-kitchen', water: 'r-water', bath: 'r-bath', living: 'r-living', entry: 'r-entry' };
+const ROOM_TILE = { kitchen: 'r-kitchen', water: 'r-water', bath: 'r-bath', living: 'r-living', entry: 'r-entry', hvac: 'r-hvac' };
 
 /* ---------- DOM builder ---------- */
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -67,13 +67,12 @@ const ICON_PATHS = {
   robot: '<circle cx="12" cy="11" r="8"/><circle cx="12" cy="11" r="2.5"/><path d="M4 21h16"/>',
   lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.5"/>'
 };
-const ITEM_ICON = { hood: 'hood', ih: 'ih', oven: 'oven', microwave: 'microwave', freezer: 'freezer', dishwasher: 'dishwasher', water_dispenser: 'water', softener: 'softener', toilet: 'toilet', bath_heater: 'heater', tv: 'tv', soundbar: 'soundbar', robot_vacuum: 'robot', door_lock: 'lock' };
 function icon(name, cls) {
   const span = h('span', { class: 'ico' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true', style: 'display:inline-flex' });
   span.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="1.25em" height="1.25em">${ICON_PATHS[name] || ''}</svg>`;
   return span;
 }
-function tile(itemOrId) { const it = typeof itemOrId === 'string' ? item(itemOrId) : itemOrId; return h('span', { class: 'tile ' + (ROOM_TILE[it.roomId] || 'r-entry') }, icon(ITEM_ICON[it.id] || 'list')); }
+function tile(itemOrId) { const it = typeof itemOrId === 'string' ? item(itemOrId) : itemOrId; return h('span', { class: 'tile ' + (ROOM_TILE[it.roomId] || 'r-entry') }, itemArt(it)); }
 
 /* ---------- utils ---------- */
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -328,7 +327,7 @@ function tolerancePoints(it, p) { return keepForProfile(it, p, it.tolerance); }
 const hasAlerts = it => verifyPoints(it).length > 0 || tolerancePoints(it).length > 0;
 const profileOf = id => state.profiles[id] || state.profiles.family;
 function canEdit() { return role === 'family'; }
-function knownNames() { const names = new Set(); (state.history || []).forEach(e => e.who && names.add(e.who)); state.items.forEach(it => (it.notes || []).forEach(n => n.who && names.add(n.who))); return [...names]; }
+function knownNames() { const names = new Set(); (state.history || []).forEach(e => e.who && names.add(e.who)); state.items.forEach(it => (it.notes || []).forEach(n => n.who && names.add(n.who))); ['初始化', '測試'].forEach(n => names.delete(n)); return [...names]; }
 
 /* live (daily) prices overlay from prices.json */
 function livePrice(o) {
