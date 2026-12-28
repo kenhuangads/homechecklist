@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-27T09:56:37.003Z",
+  "checkedAt": "2026-12-28T10:59:30.435Z",
   "source": "PChome 24h prodapi (每日自動更新)",
   "pchome": {
     "DPAL22-A900I2U6X": {
@@ -53,20 +53,20 @@
     "DMAGR0-A900K1RIJ": {
       "low": 8501,
       "list": 8990,
-      "qty": 1,
+      "qty": 2,
       "button": "ForSale"
     },
     "DMAGR0-A900K1RIJ-001": {
       "low": 8501,
       "list": 8990,
-      "qty": 1,
+      "qty": 2,
       "button": "ForSale"
     },
     "DMAGR0-A900K1RIJ-002": {
       "low": 8501,
       "list": 8990,
-      "qty": 1,
-      "button": "ForSale"
+      "qty": 0,
+      "button": "SoldOut"
     },
     "DMAGR0-A900K1RIJ-003": {
       "low": 8501,
@@ -95,7 +95,7 @@
     "DMBJ0G-A900AMQOF": {
       "low": 6860,
       "list": 8390,
-      "qty": 10,
+      "qty": 8,
       "button": "ForSale"
     },
     "DMBJ01-1900I80CR": {
@@ -158,12 +158,6 @@
       "qty": 3,
       "button": "ForSale"
     },
-    "DMCI01-A900I4EU0-002": {
-      "low": 54800,
-      "list": 54800,
-      "qty": 3,
-      "button": "ForSale"
-    },
     "DMCI01-A900I4EU0-001": {
       "low": 54800,
       "list": 54800,
@@ -171,6 +165,12 @@
       "button": "ForSale"
     },
     "DMCI01-A900I4EU0-003": {
+      "low": 54800,
+      "list": 54800,
+      "qty": 3,
+      "button": "ForSale"
+    },
+    "DMCI01-A900I4EU0-002": {
       "low": 54800,
       "list": 54800,
       "qty": 3,
@@ -287,13 +287,13 @@
     "DPAL3O-A900HYXY7": {
       "low": 8200,
       "list": 8200,
-      "qty": 3,
+      "qty": 2,
       "button": "ForSale"
     },
     "DPAL3O-A900HYXY7-002": {
       "low": 8200,
       "list": 8200,
-      "qty": 3,
+      "qty": 2,
       "button": "ForSale"
     },
     "DPAL3O-A900HYXY7-001": {
@@ -333,7 +333,7 @@
       "button": "ForSale"
     },
     "DPADO2-A900K7L2F": {
-      "low": 85410,
+      "low": 94900,
       "list": 94900,
       "qty": 2,
       "button": "ForSale"
@@ -371,7 +371,7 @@
     "DMAAO6-A900IE4HM-002": {
       "low": 37710,
       "list": 41900,
-      "qty": 9,
+      "qty": 8,
       "button": "ForSale"
     },
     "DMBL1C-A900JNELR": {
