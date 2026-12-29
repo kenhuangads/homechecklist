@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-28T10:59:30.435Z",
+  "checkedAt": "2026-12-29T10:36:16.296Z",
   "source": "PChome 24h prodapi (每日自動更新)",
   "pchome": {
     "DPAL22-A900I2U6X": {
@@ -65,14 +65,14 @@
     "DMAGR0-A900K1RIJ-002": {
       "low": 8501,
       "list": 8990,
-      "qty": 0,
-      "button": "SoldOut"
+      "qty": 10,
+      "button": "ForSale"
     },
     "DMAGR0-A900K1RIJ-003": {
       "low": 8501,
       "list": 8990,
-      "qty": 0,
-      "button": "SoldOut"
+      "qty": 10,
+      "button": "ForSale"
     },
     "DMBJ03-A900JTYJP": {
       "low": 24900,
@@ -95,7 +95,7 @@
     "DMBJ0G-A900AMQOF": {
       "low": 6860,
       "list": 8390,
-      "qty": 8,
+      "qty": 7,
       "button": "ForSale"
     },
     "DMBJ01-1900I80CR": {
@@ -111,9 +111,9 @@
       "button": "ForSale"
     },
     "DPAK31-A900BY19V": {
-      "low": 25900,
-      "list": 25900,
-      "qty": 2,
+      "low": 26900,
+      "list": 26900,
+      "qty": 3,
       "button": "ForSale"
     },
     "DMBM2D-A900IF54P": {
@@ -389,7 +389,7 @@
     "DMBL0L-A900KDK83": {
       "low": 32999,
       "list": 32999,
-      "qty": 20,
+      "qty": 18,
       "button": "ForSale"
     },
     "DMBL1C-A900IAE5C": {
